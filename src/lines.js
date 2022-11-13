@@ -172,9 +172,16 @@ export const DEFAULT_LINES = [{
   offset: [13, 3], // daly, bery
   mcarDelay: false,
 }, {
+  name: "Purple",
+  color: "#ca4dce",
+  segments: ["R", "K", "AL", "L"],
+  headway: 15,
+  offset: [0, 5],
+  mcarDelay: false,
+}, {
   name: "Orange",
   color: "#f8a51a",
-  segments: ["R", "K", "AL", "A", "S"],
+  segments: ["C", "K", "AL", "A", "S"],
   headway: 15,
   offset: [4, 0], // rich, bery
   mcarDelay: true,
