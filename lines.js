@@ -346,6 +346,10 @@ const computeBaselineRun = (stations, mcarDelay) => {
  *   • this is the run that starts before T+yAxisInMinutes minutes
  */
 const computeRunStarts = (baseOffset, lineDuration, headway) => {
+  // these are duplicated in main.js
+  const stringlineYHours = 1;
+  const yAxisInMinutes = stringlineYHours * 60;
+  
   const runStarts = [];
   
   // find the runs between T+0 and T+yAxisInMinutes
