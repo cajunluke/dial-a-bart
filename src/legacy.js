@@ -722,14 +722,13 @@ const drawStringline = (timings, stringlineHeader, stringline, state) => {
   context.closePath();
 };
 
-function main() {
+export function main(map, timings) {
   const state = {
     selectedSegment: undefined,
     selectedLine: undefined,
     editingLine: undefined,
   };
   
-  const map = document.getElementById("bartmap");
   map.width = mapCanvasSize.width;
   map.height = mapCanvasSize.height;
   
@@ -737,7 +736,6 @@ function main() {
     drawMap(map, state);
   };
   
-  const timings = document.getElementById("timings");
   const stringlineHeader = document.getElementById("stringlineHeader");
   stringlineHeader.style = `width: ${stringlineCanvasSize.width}px;`;
   
@@ -762,5 +760,3 @@ function main() {
 // NOTE: this won't work for DIY lines later, but it'll be fine now
 precomputeStations();
 
-// build the page and run!
-main();
