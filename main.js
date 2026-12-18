@@ -355,8 +355,13 @@ const buildTable = (linesArea, state, repaint, editingLineChanged) => {
   LINES.forEach((line, index) => {
     const row = document.createElement("tr");
     
+    const icon = document.createElement("span");
+    icon.setAttribute("aria-hidden", "true");
+    icon.style = "padding-left: .25rem;";
+    icon.textContent = "📈";
+    
     const sequence = document.createElement("td");
-    sequence.textContent = `${index+1}  📈`;
+    sequence.append(`${index+1} `, icon);
     sequence.style = "cursor: pointer;";
     
     sequence.onclick = event => {

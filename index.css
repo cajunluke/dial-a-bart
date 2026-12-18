@@ -75,6 +75,7 @@ hr {
 hr:after {
   background: #fff;
   content: '🚇';
+  content: '🚇' / '';
   padding: 0;
   position: relative;
   top: -13px;
