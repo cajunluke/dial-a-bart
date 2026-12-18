@@ -7,4 +7,8 @@ import App from './App.jsx';
 // NOTE: this won't work for DIY lines later, but it'll be fine now
 precomputeStations();
 
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
