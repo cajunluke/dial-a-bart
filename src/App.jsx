@@ -1,13 +1,16 @@
-import { useEffect, useRef } from 'react';
-import { main as startLegacy } from './legacy.js';
+import { useState } from 'react';
+import LinesTable from './components/LinesTable.jsx';
+import BARTMap from './components/BARTMap.jsx';
+import Stringline from './components/Stringline.jsx';
 
 export default function App() {
-  const bartmapRef = useRef();
-  const timingsRef = useRef();
-  
-  useEffect(() => {
-    startLegacy(bartmapRef.current, timingsRef.current);
-  }, []);
+  const [selectedSegment, setSelectedSegment] = useState();
+  const [selectedLine, setSelectedLine] = useState();
+  const [editingLine, setEditingLine] = useState();
+
+  const toggleEditingLine = index => {
+    setEditingLine(current => (current === index ? undefined : index));
+  };
 
   return (
     <>
@@ -30,21 +33,16 @@ export default function App() {
           </p>
         </div>
         <hr />
-        <table>
-          <colgroup></colgroup>
-          <thead></thead>
-          <tbody></tbody>
-        </table>
+        <LinesTable
+          selectedSegment={selectedSegment}
+          selectedLine={selectedLine}
+          onSegmentHover={setSelectedSegment}
+          onLineHover={setSelectedLine}
+          onLineClick={toggleEditingLine}
+        />
       </div>
-      <div id="map">
-        <canvas className="frame" ref={bartmapRef}></canvas>
-      </div>
-      <div id="timings" ref={timingsRef}>
-        <div id="stringlineHeader">
-          <span id="lineID"></span>
-        </div>
-        <canvas id="stringline"></canvas>
-      </div>
+      <BARTMap selectedSegment={selectedSegment} selectedLine={selectedLine} />
+      <Stringline editingLine={editingLine} />
       <footer>
         Created by Bex Fortin. Copyright 2022-2026.
         Data from <a href="https://www.bart.gov/">BART</a> schedules as of November 2022.
