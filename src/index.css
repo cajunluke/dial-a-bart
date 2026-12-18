@@ -6,7 +6,7 @@ body {
 
 /**** LAYOUT ****/
 
-body {
+#root {
   display: grid;
   grid-template:
     "head head"       auto
