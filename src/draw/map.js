@@ -178,6 +178,9 @@ const drawLines = (context, lines, state) => {
 export const drawMap = (map, state) => {
   const context = map.getContext("2d");
   
+  // draw in CSS pixels, scaled up to however many device pixels the canvas has
+  context.setTransform(map.width / mapCanvasSize.width, 0, 0, map.height / mapCanvasSize.height, 0, 0);
+  
   // clear all previous drawing
   context.clearRect(0, 0, mapCanvasSize.width, mapCanvasSize.height);
   
