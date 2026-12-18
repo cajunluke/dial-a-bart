@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "clean": "git clean -fdX",
     "preview": "vite preview",
     "lint": "eslint ."
   },
