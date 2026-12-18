@@ -1,3 +1,5 @@
+import { STATIONS } from './stations.js';
+
 /**
  * The standard (2022-current) configuration of BART's revenue track segments
  * 
@@ -15,7 +17,7 @@
  * Note that the H line is the automated guideway airtrain, and is largely 
  * ancillary to the system as a whole; it is included here for completeness.
  */
-const SEGMENTS = {
+export const SEGMENTS = {
   AL: {
     // These stations are all A line stations, but I split them off for convenience
     name: "Alameda/Livermore Interline",
@@ -135,7 +137,7 @@ const SEGMENTS = {
  * • `iruns`: array of arrays of { station: string, milepoint: number, minute: number }
  *      The same thing as `runs`, but in the reverse direction
  */
-const LINES = [{
+export const LINES = [{
   name: "Yellow",
   color: "#ffe802",
   segments: ["C", "E", "K", "M", "W", "Y"],
@@ -418,7 +420,7 @@ const computeLine = line => {
   });
 };
 
-function precomputeStations() {
+export function precomputeStations() {
   LINES.forEach(computeLine);
   
   Object.values(STATIONS).forEach(station => {

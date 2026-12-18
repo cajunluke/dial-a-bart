@@ -1,3 +1,7 @@
+import { LANDFORMS } from './landforms.js';
+import { STATIONS } from './stations.js';
+import { SEGMENTS, LINES, precomputeStations } from './lines.js';
+
 const mapCanvasSize = { width: 700, height: 557 };
 
 const stringlineCanvasSize = { width: 1250, height: 650 };
