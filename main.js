@@ -1,8 +1,10 @@
+import { LANDFORMS } from './landforms.js';
+import { STATIONS } from './stations.js';
+import { SEGMENTS, LINES, precomputeStations } from './lines.js';
+
 const mapCanvasSize = { width: 700, height: 557 };
 
 const stringlineCanvasSize = { width: 1250, height: 650 };
-const stringlineYHours = 1;
-const yAxisInMinutes = stringlineYHours * 60;
 
 const convertPoint = ({ x, y }) => {
   return {
@@ -486,6 +488,10 @@ const findDirectionalRun = (controlStations, dirA, dirB) => {
 };
 
 const drawStringline = (timings, stringlineHeader, stringline, state) => {
+  // these are duplicated in lines.js
+  const stringlineYHours = 1;
+  const yAxisInMinutes = stringlineYHours * 60;
+  
   const currentLineIndex = state.editingLine;
   
   if(currentLineIndex === undefined) {

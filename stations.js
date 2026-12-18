@@ -19,7 +19,7 @@
  * • `lines`: array of numbers
  •      Each number is the index of a line that visits this station
  */
-const STATIONS = {
+export const STATIONS = {
   ["12th"]: {
     name: "12th St. Oakland City Center",
     links: [
