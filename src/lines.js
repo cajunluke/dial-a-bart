@@ -349,7 +349,7 @@ const computeBaselineRun = (stations, mcarDelay) => {
  *   • this is the run that starts before T+yAxisInMinutes minutes
  */
 const computeRunStarts = (baseOffset, lineDuration, headway) => {
-  // these are duplicated in main.js
+  // these are duplicated in ./draw/stringline.js.
   const stringlineYHours = 1;
   const yAxisInMinutes = stringlineYHours * 60;
   
