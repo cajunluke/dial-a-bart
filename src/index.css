@@ -67,18 +67,21 @@ hr {
   border-top: 3px double #333;
   color: #333;
   overflow: visible;
-  text-align: center;
+  position: relative;
   height: 5px;
   margin: 0.9rem 1rem 0.4rem;
 }
 
 hr:after {
-  background: #fff;
   content: '🚇';
   content: '🚇' / '';
-  padding: 0;
-  position: relative;
-  top: -13px;
+  font-family: Arial, 'Liberation Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 4em;
+  line-height: 1;
+  position: absolute;
+  top: -1.5px; /* middle of the 3px border */
+  left: 50%;
+  transform: translate(-50%, -52%) scale(0.25);
 }
 
 /**** LINES ****/
