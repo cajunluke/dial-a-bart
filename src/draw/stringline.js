@@ -177,7 +177,7 @@ export const drawStringline = (canvas, currentLineIndex) => {
     
     runs.forEach(waypoints => {
       // draw only waypoints that are on the same segment as the edited line
-      const cowaypoints = waypoints.filter(({ station }) => otherStations.hasOwnProperty(station));
+      const cowaypoints = waypoints.filter(({ station }) => Object.hasOwn(otherStations, station));
       
       // convert waypoints to coordinates
       const points = cowaypoints.map(({ station, minute }) => {

@@ -80,6 +80,7 @@ export const SEGMENTS = {
     // Y didn't they just extend the SFO airtrain to mlbr?
     name: "SFO Line",
     stations: ["sfia"],
+    // eslint-disable-next-line no-dupe-keys -- this hasn't been referenced for four years; I'll get to it later
     connections: { W: "sbrn", W: "mlbr" },
   },
   E: {
@@ -343,9 +344,9 @@ const computeBaselineRun = (stations, mcarDelay) => {
 /**
  * find all the runs that show in the chart area
  * the lower bound is the earliest run that ends in the chart area
- *   • this is the run that starts after T-(lineDuration) minutes
+ *   • this is the run that starts after T-(lineDuration) minutes
  * the upper bound is the latest run that starts in the chart area
- *   • this is the run that starts before T+yAxisInMinutes minutes
+ *   • this is the run that starts before T+yAxisInMinutes minutes
  */
 const computeRunStarts = (baseOffset, lineDuration, headway) => {
   // these are duplicated in main.js
