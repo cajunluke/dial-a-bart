@@ -128,9 +128,34 @@ hr:after {
   padding: 0.7rem 1rem 0.5rem;
 }
 
+#timings svg text {
+  font-size: .6667rem;
+}
+
+svg .majorAxis {
+  stroke: black;
+  stroke-width: 2px;
+  fill: none;
+}
+
+svg line.minorAxis {
+  stroke: #00000033;
+  stroke-width: 1px;
+}
+
+svg text.yAxisLabel {
+  text-anchor: end;
+  transform: translate(-.2rem, .2rem);
+}
+
+svg text.xAxisLabel {
+  text-anchor: middle;
+  transform: translate(0, 1rem);
+}
+
 #stringlineHeader {
   margin-bottom: 5px;
-	font-weight: 300;
+  font-weight: 300;
   padding: 0.7rem 1.5rem 0.5rem;
 }
 
@@ -141,7 +166,7 @@ hr:after {
 /**** HEADER / FOOTER ****/
 
 header, footer {
-  background-color: #a978d9;;
+  background-color: #a978d9;
 }
 
 header h1 {
