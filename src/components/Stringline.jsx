@@ -46,12 +46,67 @@ const buildChartLabel = (line) => {
     `between ${termA} and ${termB}, showing other lines where appropriate.`;
 };
 
+function Header({ line }) {
+  const terminals = terminalNames(line).join(' – ');
+  
+  const headwayID = useId();
+  const offsetID = useId();
+  
+  const [headway, setHeadway] = useState(15);
+  const [offset, setOffset] = useState(0);
+  
+  const headwayChange = event => {
+    const { valueAsNumber: value } = event.target;
+    setHeadway(value);
+    
+    // if offset would be out of bounds of the new headway, reset offset to 0
+    if(offset >= value) {
+      setOffset(0);
+    }
+  };
+  
+  const offsetChange = event => {
+    const { valueAsNumber: value } = event.target;
+    
+    // keep offset within [0..headway)
+    setOffset(((value % headway) + headway) % headway);
+  };
+  
+  return (
+    <>
+      <div id="stringlineHeader" style={{ background: `${line.color}70` }}>
+        <span>{`${line.name} Line (${terminals})`}</span>
+      </div>
+      <div className="toolbar" style={{ background: `${line.color}38` }}>
+        <span className="toolbarItem">
+          <input type="button" value="🔄" title="Reverse Direction" disabled />
+        </span>
+        <span className="toolbarItem">
+          <label htmlFor={headwayID}>Headway</label>
+          <input
+            id={headwayID}
+            type="number"
+            min="0"
+            value={headway}
+            onChange={headwayChange}
+          />
+        </span>
+        <span className="toolbarItem">
+          <label htmlFor={offsetID}>Headway Offset</label>
+          <input
+            id={offsetID}
+            type="number"
+            value={offset}
+            onChange={offsetChange}
+          />
+        </span>
+      </div>
+    </>
+  );
+}
+
 function Stringline({ editingLine }) {
   const line = LINES[editingLine];
-  const terminals = [line.stations.at(0), line.stations.at(-1)]
-    .map(station => STATIONS[station].name)
-    .sort()
-    .join(' – ');
   
   const stringlineYHours = 1;
   const yAxisInMinutes = stringlineYHours * 60;
@@ -88,9 +143,7 @@ function Stringline({ editingLine }) {
 
   return (
     <div id="timings">
-      <div id="stringlineHeader" style={{ background: `${line.color}50` }}>
-        <span>{`${line.name} Line (${terminals})`}</span>
-      </div>
+      <Header line={line} />
       <svg viewBox={viewBox} role="img" aria-label={buildChartLabel(line)}>
         <defs>
           <clipPath id={chartAreaClipID}>
