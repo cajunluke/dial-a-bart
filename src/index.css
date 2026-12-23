@@ -142,7 +142,7 @@ svg .majorAxis {
   fill: none;
 }
 
-svg line.minorAxis {
+#timings .gridLines line {
   stroke: #00000033;
   stroke-width: 1px;
 }

@@ -3,6 +3,9 @@ import { STATIONS } from '../stations.js';
 import { LINES } from '../lines.js';
 import { findDirectionalRun } from '../draw/stringline.js';
 
+// chart area edges, in viewBox units
+const CHART = Object.freeze({ top: 10, bottom: 480, left: 30, right: 980 });
+
 function RunPath({ points, color, primary }) {
   const [firstPoint, ...otherPoints] = points;
   
@@ -21,22 +24,35 @@ function RunPath({ points, color, primary }) {
   );
 }
 
-function MinorAxis({ labelClass, label, lx, ly, x1, y1, x2, y2 }) {
+// horizontal line across the chart, with its label to the left
+function TimeGridLine({ label, at: y }) {
   return (
     <>
-      <text className={labelClass} x={lx} y={ly}>
-        {label}
-      </text>
-      <line className="minorAxis" x1={x1} y1={y1} x2={x2} y2={y2} />
+      <text className="yAxisLabel" x={CHART.left} y={y}>{label}</text>
+      <line x1={CHART.left} y1={y} x2={CHART.right} y2={y} />
     </>
   );
 }
 
-const buildChartLabel = (line) => {
-  const [termA, termB] = [line.stations.at(0), line.stations.at(-1)]
+// vertical line up the chart, with its label underneath
+function StationGridLine({ label, at: x }) {
+  return (
+    <>
+      <text className="xAxisLabel" x={x} y={CHART.bottom}>{label}</text>
+      <line x1={x} y1={CHART.top} x2={x} y2={CHART.bottom} />
+    </>
+  );
+}
+
+const terminalNames = line => {
+  return [line.stations.at(0), line.stations.at(-1)]
     .map(station => STATIONS[station].name)
     .sort();
-    
+};
+
+const buildChartLabel = (line) => {
+  const [termA, termB] = terminalNames(line);
+
   return `Time–distance chart (stringline) of ${line.name} Line trains ` +
     `between ${termA} and ${termB}, showing other lines where appropriate.`;
 };
@@ -53,30 +69,24 @@ function Stringline({ editingLine }) {
   const stringlineYHours = 1;
   const yAxisInMinutes = stringlineYHours * 60;
   
-  // internal coordinates
-  const chartTop = 10;
-  const chartBottom = 480;
-  const chartLeft = 30;
-  const chartRight = 980;
-  
-  // y axis labels and grid lines
-  const yAxisHeight = chartBottom - chartTop;
   const yAxisLabels = ["×:00"];
   for(let i = 0; i < stringlineYHours; i++) {
     ["×:45", "×:30", "×:15", "×:00"].forEach(label => yAxisLabels.push(label));
   }
   
+  // y axis labels and grid lines
+  const yAxisHeight = CHART.bottom - CHART.top;
   // x axis labels and grid lines
-  const xAxisLength = chartRight - chartLeft;
+  const xAxisLength = CHART.right - CHART.left;
   
   // pixels per kilometer
   const xResolution = xAxisLength / line.lineLength;
   // pixels per minute
   const yResolution = yAxisHeight / yAxisInMinutes;
   
-  const toX = milepoint => milepoint * xResolution + chartLeft;
+  const toX = milepoint => milepoint * xResolution + CHART.left;
   // time goes up, but the SVG origin is top-left
-  const toY = minute => chartBottom - minute * yResolution;
+  const toY = minute => CHART.bottom - minute * yResolution;
   
   const visitedStationsByOtherLineIndex = Array.from(LINES, () => ({}));
   
@@ -141,44 +151,17 @@ function Stringline({ editingLine }) {
       <svg viewBox="0 0 1000 500" role="img" aria-label={buildChartLabel(line)}>
         <defs>
           <clipPath id={chartAreaClipID}>
-            <rect x={chartLeft} y={chartTop} width={xAxisLength} height={yAxisHeight} />
+            <rect x={CHART.left} y={CHART.top} width={xAxisLength} height={yAxisHeight} />
           </clipPath>
         </defs>
         
         <g className="gridLines">
           {yAxisLabels.map((label, index) => {
-            const yLoc = ((index/(yAxisLabels.length-1)) * yAxisHeight) + chartTop;
-            
-            return (
-              <MinorAxis
-                key={`${label}${yLoc}`}
-                labelClass="yAxisLabel"
-                label={label}
-                lx={chartLeft}
-                ly={yLoc}
-                x1={chartLeft}
-                y1={yLoc}
-                x2={chartRight}
-                y2={yLoc}
-              />
-            );
+            const y = CHART.top + (index / (yAxisLabels.length - 1)) * yAxisHeight;
+            return <TimeGridLine key={`${label}${y}`} at={y} label={label} />;
           })}
-          {line.stationAxisLabels.map(({ station, milepoint }) => {
-            const xLoc = toX(milepoint);
-            
-            return (
-              <MinorAxis
-                key={station}
-                labelClass="xAxisLabel"
-                label={station}
-                lx={xLoc}
-                ly={chartBottom}
-                x1={xLoc}
-                y1={chartTop}
-                x2={xLoc}
-                y2={chartBottom}
-              />
-            );
+          {line.stationAxisLabels.map(({ label, milepoint }) => {
+            return <StationGridLine key={label} at={toX(milepoint)} label={label} />;
           })}
         </g>
         
@@ -191,9 +174,9 @@ function Stringline({ editingLine }) {
         <path
           className="majorAxis"
           d={`
-            M ${chartLeft} ${chartTop}
-            V ${chartBottom}
-            H ${chartRight}
+            M ${CHART.left} ${CHART.top}
+            V ${CHART.bottom}
+            H ${CHART.right}
           `}
         />
       </svg>
