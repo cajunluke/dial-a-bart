@@ -1,10 +1,11 @@
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { STATIONS } from '../stations.js';
 import { LINES } from '../lines.js';
 import ChartArea from "./ChartArea.jsx";
 
 // chart area edges, in viewBox units
-const CHART = Object.freeze({ top: 10, bottom: 480, left: 30, right: 980 });
+const CHART = Object.freeze({ top: 0, bottom: 500, left: 0, right: 1000 });
+const CHART_VIEWBOX = `${CHART.left} ${CHART.top} ${CHART.right - CHART.left} ${CHART.bottom - CHART.top}`;
 
 // horizontal line across the chart, with its label to the left
 function TimeGridLine({ label, at: y }) {
@@ -40,8 +41,6 @@ const buildChartLabel = (line) => {
 };
 
 function Stringline({ editingLine }) {
-  const chartAreaClipID = useId();
-  
   const line = LINES[editingLine];
   const terminals = [line.stations.at(0), line.stations.at(-1)]
     .map(station => STATIONS[station].name)
@@ -70,19 +69,30 @@ function Stringline({ editingLine }) {
   // time goes up, but the SVG origin is top-left
   const toY = minute => CHART.bottom - minute * yResolution;
   
+  const chartAreaClipID = useId();
+  
+  const gridLinesRef = useRef();
+  const [viewBox, setViewBox] = useState(CHART_VIEWBOX);
+
+  // fit the viewBox around the plot area and its axis labels, in viewBox units
+  useLayoutEffect(() => {
+    const { x, y, width, height } = gridLinesRef.current.getBBox();
+    setViewBox(`${x} ${y} ${width} ${height}`);
+  }, [line]);
+
   return (
     <div id="timings">
       <div id="stringlineHeader" style={{ background: `${line.color}50` }}>
         <span>{`${line.name} Line (${terminals})`}</span>
       </div>
-      <svg viewBox="0 0 1000 500" role="img" aria-label={buildChartLabel(line)}>
+      <svg viewBox={viewBox} role="img" aria-label={buildChartLabel(line)}>
         <defs>
           <clipPath id={chartAreaClipID}>
             <rect x={CHART.left} y={CHART.top} width={xAxisLength} height={yAxisHeight} />
           </clipPath>
         </defs>
         
-        <g className="gridLines">
+        <g className="gridLines" ref={gridLinesRef}>
           {yAxisLabels.map((label, index) => {
             const y = CHART.top + (index / (yAxisLabels.length - 1)) * yAxisHeight;
             return <TimeGridLine key={`${label}${y}`} at={y} label={label} />;
