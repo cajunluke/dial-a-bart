@@ -1,28 +1,10 @@
 import { useId } from 'react';
 import { STATIONS } from '../stations.js';
 import { LINES } from '../lines.js';
-import { findDirectionalRun } from '../draw/stringline.js';
+import ChartArea from "./ChartArea.jsx";
 
 // chart area edges, in viewBox units
 const CHART = Object.freeze({ top: 10, bottom: 480, left: 30, right: 980 });
-
-function RunPath({ points, color, primary }) {
-  const [firstPoint, ...otherPoints] = points;
-  
-  const pathd = otherPoints.reduce(
-    (d, { x, y }) => `${d} L ${x} ${y}`,
-    `M ${firstPoint.x} ${firstPoint.y}`
-  );
-  
-  return (
-    <path
-      d={pathd}
-      stroke={color}
-      strokeWidth={primary ? 4 : 2}
-      fill="none"
-    />
-  );
-}
 
 // horizontal line across the chart, with its label to the left
 function TimeGridLine({ label, at: y }) {
@@ -88,61 +70,6 @@ function Stringline({ editingLine }) {
   // time goes up, but the SVG origin is top-left
   const toY = minute => CHART.bottom - minute * yResolution;
   
-  const visitedStationsByOtherLineIndex = Array.from(LINES, () => ({}));
-  
-  line.runs[0].forEach(({ station, milepoint }) => {
-    STATIONS[station].lines.forEach(lineIndex => {
-      if(lineIndex !== editingLine) {
-        visitedStationsByOtherLineIndex[lineIndex][station] = milepoint;
-      }
-    });
-  });
-  
-  const otherRuns = visitedStationsByOtherLineIndex.flatMap((otherStations, lineIndex) => {
-    if(Object.keys(otherStations).length === 0) {
-      // no stations to draw, skip
-      return [];
-    }
-    
-    // draw other line's stringline
-    const otherLine = LINES[lineIndex];
-    
-    // get correct runs to draw
-    const { runs } = findDirectionalRun(
-      line.stations, 
-      { stations: otherLine.stations, runs: otherLine.runs }, 
-      { stations: otherLine.istations, runs: otherLine.iruns },
-    );
-    
-    return runs.map(waypoints => {
-      // draw only waypoints that are on the same segment as the edited line
-      const cowaypoints = waypoints.filter(({ station }) => Object.hasOwn(otherStations, station));
-      
-      // convert waypoints to coordinates
-      const points = cowaypoints.map(({ station, minute }) => {
-        // use editing line's milepoints
-        const milepoint = otherStations[station];
-        
-        return { x: toX(milepoint), y: toY(minute) };
-      });
-      
-      //traceLinesBetweenPoints(otherLine.color, points); // AUXILIARY
-      const key = `${otherLine.name}${waypoints[0].minute}`; // TODO: add direction
-      return <RunPath key={key} color={otherLine.color} points={points} />;
-    });
-  });
-  
-  const primaries = line.runs.map(waypoints => {
-    // convert waypoints to coordinates
-    const points = waypoints.map(({ milepoint, minute }) => {
-      return { x: toX(milepoint), y: toY(minute) };
-    });
-    
-    //traceLinesBetweenPoints(line.color, points); // PRIMARY
-    const key = `${line.name}${waypoints[0].minute}`; // TODO: add direction
-    return <RunPath key={key} primary color={line.color} points={points} />;
-  });
-  
   return (
     <div id="timings">
       <div id="stringlineHeader" style={{ background: `${line.color}50` }}>
@@ -166,8 +93,7 @@ function Stringline({ editingLine }) {
         </g>
         
         <g className="runLines" clipPath={`url(#${chartAreaClipID})`}>
-          {otherRuns}
-          {primaries}
+          <ChartArea line={line} editingLine={editingLine} toX={toX} toY={toY} />
         </g>
         
         {/* put major axes on top of everything */}
