@@ -154,14 +154,14 @@ function Stringline({ editingLine }) {
               />
             );
           })}
-          {line.stationAxisLabels.map(({ label, milepoint }) => {
+          {line.stationAxisLabels.map(({ station, milepoint }) => {
             const xLoc = toX(milepoint);
             
             return (
               <MinorAxis
-                key={`${label}${xLoc}`}
+                key={station}
                 labelClass="xAxisLabel"
-                label={label}
+                label={station}
                 lx={xLoc}
                 ly={chartBottom}
                 x1={xLoc}
