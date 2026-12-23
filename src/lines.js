@@ -282,14 +282,15 @@ const computeBaselineRun = (stations, mcarDelay) => {
   });
   
   stationAxisLabels.push({
-    label: prevStation,
+    code: prevStation,
+    label: STATIONS[prevStation].name,
     milepoint: 0,
   });
   
   for(let i = 1; i < stations.length; i++) {
     const currentStation = stations[i];
     
-    const { links } = STATIONS[prevStation];
+    const { links, name } = STATIONS[prevStation];
     
     // get the link from the previous station to the current station
     const [{ time, distance }, ] = links.filter(({ station }) => station === currentStation);
@@ -298,7 +299,8 @@ const computeBaselineRun = (stations, mcarDelay) => {
     lineDuration += time;
     
     stationAxisLabels.push({
-      label: currentStation,
+      code: currentStation,
+      label: name,
       milepoint: lineLength,
     });
     
