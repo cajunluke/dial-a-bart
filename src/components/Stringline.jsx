@@ -103,8 +103,8 @@ function Stringline({ editingLine }) {
             const y = CHART.top + (index / (yAxisLabels.length - 1)) * yAxisHeight;
             return <TimeGridLine key={`${label}${y}`} at={y} label={label} />;
           })}
-          {line.stationAxisLabels.map(({ label, milepoint }) => {
-            return <StationGridLine key={label} at={toX(milepoint)} label={label} />;
+          {line.stationAxisLabels.map(({ label, code, milepoint }) => {
+            return <StationGridLine key={code} at={toX(milepoint)} label={label} />;
           })}
         </g>
         

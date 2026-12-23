@@ -122,7 +122,7 @@ export const SEGMENTS = {
  * These other elements are computed based on the first set:
  * • `stations`: array of strings
  *      The stations this line runs through in the "normal" direction
- * • `stationAxisLabels`: array of { label: string, milepoint: number }
+ * • `stationAxisLabels`: array of { label: string, code: string, milepoint: number }
  *      The x axis station names and their distance along the line
  * • `runs`: array of arrays of { station: string, milepoint: number, minute: number }
  *      A set of line runs to be charted; each inner array is a single run containing
@@ -290,7 +290,8 @@ const computeBaselineRun = (stations, mcarDelay) => {
   for(let i = 1; i < stations.length; i++) {
     const currentStation = stations[i];
     
-    const { links, name } = STATIONS[prevStation];
+    const { links } = STATIONS[prevStation];
+    const { name } = STATIONS[currentStation];
     
     // get the link from the previous station to the current station
     const [{ time, distance }, ] = links.filter(({ station }) => station === currentStation);
