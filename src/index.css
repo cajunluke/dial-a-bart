@@ -132,6 +132,10 @@ hr:after {
   font-size: .6667rem;
 }
 
+svg * {
+  vector-effect: non-scaling-stroke;
+}
+
 svg .majorAxis {
   stroke: black;
   stroke-width: 2px;
@@ -145,12 +149,14 @@ svg line.minorAxis {
 
 svg text.yAxisLabel {
   text-anchor: end;
-  transform: translate(-.2rem, .2rem);
+  transform: translate(-.2rem, 0);
+  dominant-baseline: mathematical;
 }
 
 svg text.xAxisLabel {
   text-anchor: middle;
-  transform: translate(0, 1rem);
+  transform: translate(0, 0.1rem);
+  dominant-baseline: text-top;
 }
 
 #stringlineHeader {

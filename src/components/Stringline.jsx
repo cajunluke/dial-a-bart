@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { STATIONS } from '../stations.js';
 import { LINES } from '../lines.js';
 import { findDirectionalRun } from '../draw/stringline.js';
@@ -16,7 +17,6 @@ function RunPath({ points, color, primary }) {
       stroke={color}
       strokeWidth={primary ? 4 : 2}
       fill="none"
-      clipPath="url(#chart-area)"
     />
   );
 }
@@ -33,6 +33,8 @@ function MinorAxis({ labelClass, label, lx, ly, x1, y1, x2, y2 }) {
 }
 
 function Stringline({ editingLine }) {
+  const chartAreaClipID = useId();
+  
   const line = LINES[editingLine];
   const terminals = [line.stations.at(0), line.stations.at(-1)]
     .map(station => STATIONS[station].name)
@@ -129,49 +131,52 @@ function Stringline({ editingLine }) {
       </div>
       <svg viewBox="0 0 1000 500">
         <defs>
-          <clipPath id="chart-area">
+          <clipPath id={chartAreaClipID}>
             <rect x={chartLeft} y={chartTop} width={xAxisLength} height={yAxisHeight} />
           </clipPath>
         </defs>
         
-        {yAxisLabels.map((label, index) => {
-          const yLoc = ((index/(yAxisLabels.length-1)) * yAxisHeight) + chartTop;
-          
-          return (
-            <MinorAxis
-              key={`${label}${yLoc}`}
-              labelClass="yAxisLabel"
-              label={label}
-              lx={chartLeft}
-              ly={yLoc}
-              x1={chartLeft}
-              y1={yLoc}
-              x2={chartRight}
-              y2={yLoc}
-            />
-          );
-        })}
+        <g className="gridLines">
+          {yAxisLabels.map((label, index) => {
+            const yLoc = ((index/(yAxisLabels.length-1)) * yAxisHeight) + chartTop;
+            
+            return (
+              <MinorAxis
+                key={`${label}${yLoc}`}
+                labelClass="yAxisLabel"
+                label={label}
+                lx={chartLeft}
+                ly={yLoc}
+                x1={chartLeft}
+                y1={yLoc}
+                x2={chartRight}
+                y2={yLoc}
+              />
+            );
+          })}
+          {line.stationAxisLabels.map(({ label, milepoint }) => {
+            const xLoc = toX(milepoint);
+            
+            return (
+              <MinorAxis
+                key={`${label}${xLoc}`}
+                labelClass="xAxisLabel"
+                label={label}
+                lx={xLoc}
+                ly={chartBottom}
+                x1={xLoc}
+                y1={chartTop}
+                x2={xLoc}
+                y2={chartBottom}
+              />
+            );
+          })}
+        </g>
         
-        {line.stationAxisLabels.map(({ label, milepoint }) => {
-          const xLoc = toX(milepoint);
-          
-          return (
-            <MinorAxis
-              key={`${label}${xLoc}`}
-              labelClass="xAxisLabel"
-              label={label}
-              lx={xLoc}
-              ly={chartBottom}
-              x1={xLoc}
-              y1={chartTop}
-              x2={xLoc}
-              y2={chartBottom}
-            />
-          );
-        })}
-        
-        {otherRuns}
-        {primaries}
+        <g className="runLines" clipPath={`url(#${chartAreaClipID})`}>
+          {otherRuns}
+          {primaries}
+        </g>
         
         {/* put major axes on top of everything */}
         <path
