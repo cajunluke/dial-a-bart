@@ -32,6 +32,15 @@ function MinorAxis({ labelClass, label, lx, ly, x1, y1, x2, y2 }) {
   );
 }
 
+const buildChartLabel = (line) => {
+  const [termA, termB] = [line.stations.at(0), line.stations.at(-1)]
+    .map(station => STATIONS[station].name)
+    .sort();
+    
+  return `Time–distance chart (stringline) of ${line.name} Line trains ` +
+    `between ${termA} and ${termB}, showing other lines where appropriate.`;
+};
+
 function Stringline({ editingLine }) {
   const chartAreaClipID = useId();
   
@@ -129,7 +138,7 @@ function Stringline({ editingLine }) {
       <div id="stringlineHeader" style={{ background: `${line.color}50` }}>
         <span>{`${line.name} Line (${terminals})`}</span>
       </div>
-      <svg viewBox="0 0 1000 500">
+      <svg viewBox="0 0 1000 500" role="img" aria-label={buildChartLabel(line)}>
         <defs>
           <clipPath id={chartAreaClipID}>
             <rect x={chartLeft} y={chartTop} width={xAxisLength} height={yAxisHeight} />
