@@ -149,14 +149,12 @@ svg .majorAxis {
 
 svg text.yAxisLabel {
   text-anchor: end;
-  transform: translate(-.2rem, 0);
   dominant-baseline: mathematical;
 }
 
 svg text.xAxisLabel {
-  text-anchor: middle;
-  transform: translate(0, 0.1rem);
-  dominant-baseline: text-top;
+  text-anchor: end;
+  dominant-baseline: text-before-edge;
 }
 
 #stringlineHeader {

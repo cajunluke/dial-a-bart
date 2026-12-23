@@ -7,21 +7,27 @@ import ChartArea from "./ChartArea.jsx";
 const CHART = Object.freeze({ top: 0, bottom: 500, left: 0, right: 1000 });
 const CHART_VIEWBOX = `${CHART.left} ${CHART.top} ${CHART.right - CHART.left} ${CHART.bottom - CHART.top}`;
 
-// horizontal line across the chart, with its label to the left
 function TimeGridLine({ label, at: y }) {
+  // builds in 2px between the axis and the labels
+  const x = CHART.left - 2;
+  
   return (
     <>
-      <text className="yAxisLabel" x={CHART.left} y={y}>{label}</text>
+      <text className="yAxisLabel" x={x} y={y}>{label}</text>
       <line x1={CHART.left} y1={y} x2={CHART.right} y2={y} />
     </>
   );
 }
 
-// vertical line up the chart, with its label underneath
 function StationGridLine({ label, at: x }) {
+  // builds in 2px between the axis and the labels
+  const y = CHART.bottom + 2;
+  
   return (
     <>
-      <text className="xAxisLabel" x={x} y={CHART.bottom}>{label}</text>
+      <text className="xAxisLabel" x={x} y={y} transform={`rotate(-60 ${x} ${y})`}>
+        {label}
+      </text>
       <line x1={x} y1={CHART.top} x2={x} y2={CHART.bottom} />
     </>
   );
