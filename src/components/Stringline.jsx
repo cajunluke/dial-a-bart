@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { STATIONS } from '../stations.js';
-import { LINES } from '../lines.js';
+import { STRINGLINE_HOURS, STRINGLINE_MINUTES } from "../lines.js";
 import ChartArea from "./ChartArea.jsx";
 
 // chart area edges, in viewBox units
@@ -46,30 +46,39 @@ const buildChartLabel = (line) => {
     `between ${termA} and ${termB}, showing other lines where appropriate.`;
 };
 
-function Header({ line }) {
+function Header({ line, onLineChange }) {
   const terminals = terminalNames(line).join(' – ');
   
   const headwayID = useId();
   const offsetID = useId();
   
-  const [headway, setHeadway] = useState(15);
-  const [offset, setOffset] = useState(0);
+  // the offset input edits the "normal" direction until the reverse toggle exists
+  const { headway, offset: [offset, reverseOffset] } = line;
   
   const headwayChange = event => {
     const { valueAsNumber: value } = event.target;
-    setHeadway(value);
+    
+    // ignore empty, zero, or negative input: a headway below 1 would never finish computing runs
+    if(!(value >= 1)) {
+      return;
+    }
     
     // if offset would be out of bounds of the new headway, reset offset to 0
-    if(offset >= value) {
-      setOffset(0);
-    }
+    const newOffset = offset >= value ? 0 : offset;
+    onLineChange({ headway: value, offset: [newOffset, reverseOffset] });
   };
   
   const offsetChange = event => {
     const { valueAsNumber: value } = event.target;
     
+    // ignore empty input
+    if(Number.isNaN(value)) {
+      return;
+    }
+    
     // keep offset within [0..headway)
-    setOffset(((value % headway) + headway) % headway);
+    const newOffset = ((value % headway) + headway) % headway;
+    onLineChange({ offset: [newOffset, reverseOffset] });
   };
   
   return (
@@ -86,7 +95,7 @@ function Header({ line }) {
           <input
             id={headwayID}
             type="number"
-            min="0"
+            min="2"
             value={headway}
             onChange={headwayChange}
           />
@@ -105,14 +114,11 @@ function Header({ line }) {
   );
 }
 
-function Stringline({ editingLine }) {
-  const line = LINES[editingLine];
-  
-  const stringlineYHours = 1;
-  const yAxisInMinutes = stringlineYHours * 60;
+function Stringline({ editingLine, lines, stationLines, onLineChange }) {
+  const line = lines[editingLine];
   
   const yAxisLabels = ["×:00"];
-  for(let i = 0; i < stringlineYHours; i++) {
+  for(let i = 0; i < STRINGLINE_HOURS; i++) {
     ["×:45", "×:30", "×:15", "×:00"].forEach(label => yAxisLabels.push(label));
   }
   
@@ -124,7 +130,7 @@ function Stringline({ editingLine }) {
   // pixels per kilometer
   const xResolution = xAxisLength / line.lineLength;
   // pixels per minute
-  const yResolution = yAxisHeight / yAxisInMinutes;
+  const yResolution = yAxisHeight / STRINGLINE_MINUTES;
   
   const toX = milepoint => milepoint * xResolution + CHART.left;
   // time goes up, but the SVG origin is top-left
@@ -143,7 +149,7 @@ function Stringline({ editingLine }) {
 
   return (
     <div id="timings">
-      <Header line={line} />
+      <Header line={line} onLineChange={onLineChange} />
       <svg viewBox={viewBox} role="img" aria-label={buildChartLabel(line)}>
         <defs>
           <clipPath id={chartAreaClipID}>
@@ -162,7 +168,14 @@ function Stringline({ editingLine }) {
         </g>
         
         <g className="runLines" clipPath={`url(#${chartAreaClipID})`}>
-          <ChartArea line={line} editingLine={editingLine} toX={toX} toY={toY} />
+          <ChartArea
+            line={line}
+            editingLine={editingLine}
+            lines={lines}
+            stationLines={stationLines}
+            toX={toX}
+            toY={toY}
+          />
         </g>
         
         {/* put major axes on top of everything */}
@@ -179,10 +192,10 @@ function Stringline({ editingLine }) {
   );
 }
 
-export default function StringlineWrapper({ editingLine }) {
+export default function StringlineWrapper({ editingLine, ...props }) {
   if (editingLine === undefined) {
     return null;
   }
   
-  return <Stringline editingLine={editingLine} />;
+  return <Stringline editingLine={editingLine} {...props} />;
 }

@@ -1,5 +1,9 @@
 import { STATIONS } from './stations.js';
 
+// how much time the stringline chart shows
+export const STRINGLINE_HOURS = 1;
+export const STRINGLINE_MINUTES = STRINGLINE_HOURS * 60;
+
 /**
  * The standard (2022-current) configuration of BART's revenue track segments
  * 
@@ -119,7 +123,7 @@ export const SEGMENTS = {
  * • `mcarDelay`: boolean
  *      Whether this line has to wait at mcar for the K line southbound tunnel to clear
  * 
- * These other elements are computed based on the first set:
+ * `buildLine` derives these other elements from the first set:
  * • `stations`: array of strings
  *      The stations this line runs through in the "normal" direction
  * • `stationAxisLabels`: array of { label: string, code: string, milepoint: number }
@@ -128,9 +132,9 @@ export const SEGMENTS = {
  *      A set of line runs to be charted; each inner array is a single run containing
  *      a set of points containing the station name, line distance, and total run duration so far
  * • `lineLength`: number
- *      Precomputed full line length in kilometers
+ *      Full line length in kilometers
  * • `lineDuration`: number
- *      Precomputed full line runtime in minutes
+ *      Full line runtime in minutes
  *
  * And these match the other computed keys but in reverse
  * • `istations`: array of strings
@@ -138,7 +142,7 @@ export const SEGMENTS = {
  * • `iruns`: array of arrays of { station: string, milepoint: number, minute: number }
  *      The same thing as `runs`, but in the reverse direction
  */
-export const LINES = [{
+export const DEFAULT_LINES = [{
   name: "Yellow",
   color: "#ffe802",
   segments: ["C", "E", "K", "M", "W", "Y"],
@@ -349,17 +353,13 @@ const computeBaselineRun = (stations, mcarDelay) => {
  * the lower bound is the earliest run that ends in the chart area
  *   • this is the run that starts after T-(lineDuration) minutes
  * the upper bound is the latest run that starts in the chart area
- *   • this is the run that starts before T+yAxisInMinutes minutes
+ *   • this is the run that starts before T+STRINGLINE_MINUTES minutes
  */
 const computeRunStarts = (baseOffset, lineDuration, headway) => {
-  // these are duplicated in ./draw/stringline.js.
-  const stringlineYHours = 1;
-  const yAxisInMinutes = stringlineYHours * 60;
-  
   const runStarts = [];
-  
-  // find the runs between T+0 and T+yAxisInMinutes
-  for(let s = baseOffset; s < yAxisInMinutes; s += headway) {
+
+  // find the runs between T+0 and T+STRINGLINE_MINUTES
+  for(let s = baseOffset; s < STRINGLINE_MINUTES; s += headway) {
     runStarts.push(s);
   }
   // find the runs between T+0 and T-(lineDuration)
@@ -373,71 +373,53 @@ const computeRunStarts = (baseOffset, lineDuration, headway) => {
   return runStarts;
 };
 
-const computeLine = line => {
-  // build station list
-  line.stations = buildStations(line);
-  
-  // clone stations and reverse
-  line.istations = [...line.stations];
-  line.istations.reverse();
-  
-  // compute "standard" direction data
-  
-  const {
-    waypoints,
-    stationAxisLabels,
-    lineLength,
-    lineDuration,
-  } = computeBaselineRun(line.stations, line.mcarDelay);
-  
-  // stick computed labels, length, and duration in line data
-  line.stationAxisLabels = stationAxisLabels;
-  line.lineLength = lineLength;
-  line.lineDuration = lineDuration;
-  
-  const runStarts = computeRunStarts(line.offset[0], lineDuration, line.headway);
-  
-  line.runs = runStarts.map(startPoint => {
-    return waypoints.map(({ station, milepoint, minute }) => {
-      return { station, milepoint, minute: minute + startPoint };
-    });
-  });
-  
-  // compute "reverse" direction data
-  
-  const {
-    waypoints: iwaypoints,
-    ...otherData
-  } = computeBaselineRun(line.istations, line.mcarDelay);
-  
-  // verify that the line is the same length in each direction
-  if(lineLength - otherData.lineLength > .01) {
-    throw `Line lengths are inconsistent between baseline run directions; they differ by ${lineLength - otherData.lineLength} km`;
-  }
-  
-  const irunStarts = computeRunStarts(line.offset[1], lineDuration, line.headway);
-
-  line.iruns = irunStarts.map(startPoint => {
-    return iwaypoints.map(({ station, milepoint, minute }) => {
-      return { station, milepoint, minute: minute + startPoint };
-    });
+const buildRuns = (waypoints, startOffset, lineDuration, headway) => {
+  return computeRunStarts(startOffset, lineDuration, headway).map(start => {
+    return waypoints.map(point => ({ ...point, minute: point.minute + start }));
   });
 };
 
-export function precomputeStations() {
-  LINES.forEach(computeLine);
+/**
+ * derive everything the UI draws for one line from its static configuration
+ * (see `DEFAULT_LINES` for the fields); returns a new object and changes nothing
+ */
+export const buildLine = config => {
+  const stations = buildStations(config);
+  const istations = [...stations].reverse();
   
-  Object.values(STATIONS).forEach(station => {
-    station.lines = [];
-  });
+  const forward = computeBaselineRun(stations, config.mcarDelay);
+  const reverse = computeBaselineRun(istations, config.mcarDelay);
+  const { lineLength, lineDuration } = forward;
   
-  LINES.forEach((line, index) => {
+  // verify that the line is the same length in each direction
+  const lengthDifference = lineLength - reverse.lineLength;
+  if(Math.abs(lengthDifference) > .01) {
+    throw `Line lengths are inconsistent between baseline run directions; they differ by ${lengthDifference} km`;
+  }
+  
+  return {
+    ...config,
+    stations,
+    istations,
+    stationAxisLabels: forward.stationAxisLabels,
+    lineLength,
+    lineDuration,
+    runs: buildRuns(forward.waypoints, config.offset[0], lineDuration, config.headway),
+    iruns: buildRuns(reverse.waypoints, config.offset[1], lineDuration, config.headway),
+  };
+};
+
+/**
+ * which lines visit each station: { [station code]: array of line indexes }
+ */
+export const buildStationLines = lines => {
+  const stationLines = {};
+  
+  lines.forEach((line, index) => {
     line.stations.forEach(station => {
-      const { visitingLines = 0 } = STATIONS[station];
-      
-      const visitedStation = STATIONS[station];
-      visitedStation.visitingLines = visitingLines + 1;
-      visitedStation.lines.push(index);
+      (stationLines[station] ??= []).push(index);
     });
   });
-}
+  
+  return stationLines;
+};

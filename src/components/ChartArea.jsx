@@ -1,5 +1,3 @@
-import { STATIONS } from '../stations.js';
-import { LINES } from '../lines.js';
 
 /**
  * Get the run that intersects the selected line in the correct direction
@@ -81,11 +79,11 @@ function RunPath({ points, color, primary }) {
   );
 }
 
-export default function ChartArea({ line, editingLine, toX, toY }) {
-  const visitedStationsByOtherLineIndex = Array.from(LINES, () => ({}));
+export default function ChartArea({ line, editingLine, lines, stationLines, toX, toY }) {
+  const visitedStationsByOtherLineIndex = Array.from(lines, () => ({}));
   
   line.runs[0].forEach(({ station, milepoint }) => {
-    STATIONS[station].lines.forEach(lineIndex => {
+    stationLines[station].forEach(lineIndex => {
       if(lineIndex !== editingLine) {
         visitedStationsByOtherLineIndex[lineIndex][station] = milepoint;
       }
@@ -99,7 +97,7 @@ export default function ChartArea({ line, editingLine, toX, toY }) {
     }
     
     // draw other line's stringline
-    const otherLine = LINES[lineIndex];
+    const otherLine = lines[lineIndex];
     
     // get correct runs to draw
     const { runs } = findDirectionalRun(
