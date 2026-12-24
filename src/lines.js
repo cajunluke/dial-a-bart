@@ -210,23 +210,10 @@ const buildStations = (line) => {
   });
   
   // bart doesn't have cycles, so I didn't bother checking for that
-  // also *one* of the ends has to be a terminal station, so no trying to simulate short-turns like 24th-pctr
-  
-  // this will be the first endpoint we find
-  let endpoint = undefined;
+
   lineStations.forEach(station => {
     const { links = [] } = STATIONS[station];
-    
-    if(links.length === 0) {
-      // not sure how we got here; go to next
-      return;
-    }
-    
-    if(links.length === 1 && endpoint === undefined) {
-      // this is a terminal station and we haven't found an endpoint yet; this is our end
-      endpoint = station;
-    }
-    
+
     links.forEach(link => {
       // if this link is in the station list
       if(nodes[link.station]) {
@@ -234,9 +221,13 @@ const buildStations = (line) => {
       }
     });
   });
-  
+
+  // a terminal of this line has exactly one neighbor on this line,
+  // even if the track continues onto segments the line doesn't use
+  const endpoint = lineStations.find(station => nodes[station].adjacent.length === 1);
+
   if(endpoint === undefined) {
-    throw `A line endpoint was not found for ${line.name}! You may have tried to declare a short-turn line.`;
+    throw `A line endpoint was not found for ${line.name}! Its segments may form a loop or not connect.`;
   }
   
   // output data structure
