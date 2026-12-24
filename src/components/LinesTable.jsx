@@ -24,10 +24,11 @@ export default function LinesTable({ lines, selectedSegment, selectedLine, onSeg
               key={key}
               className={selectedSegment === key ? 'selectedColumn' : undefined}
               style={{ fontSize: '.7em', width: '30px' }}
+              title={name}
               onMouseOver={() => onSegmentHover(key)}
               onMouseOut={() => onSegmentHover(undefined)}
             >
-              <a title={name}>{key}</a>
+              {key}
             </th>
           ))}
         </tr>

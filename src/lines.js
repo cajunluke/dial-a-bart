@@ -32,10 +32,16 @@ export const SEGMENTS = {
     connections: { AL: "bayf", S: "warm" },
   },
   C: {
-    // Originally terminated at Concord and subsequently extended
+    // Originally terminated at Concord
     name: "Concord Line",
-    stations: ["pitt", "ncon", "conc", "phil", "wcrk", "lafy", "orin", "rock"],
-    connections: { K: "mcar", E: "pctr" },
+    stations: ["conc", "phil", "wcrk", "lafy", "orin", "rock"],
+    connections: { K: "mcar", CC: "ncon" },
+  },
+  CC: {
+    // Extension of the Concord line into central Contra Costa County
+    name: "Contra Costa Line",
+    stations: ["pitt", "ncon"],
+    connections: { C: "conc", E: "pctr" },
   },
   K: {
     // It's the K line because it points in four directions like the capital letter K
@@ -147,7 +153,7 @@ export const SEGMENTS = {
 export const DEFAULT_LINES = [{
   name: "Yellow",
   color: "#ffe802",
-  segments: ["C", "E", "K", "M", "W", "Y"],
+  segments: ["C", "CC", "E", "K", "M", "W", "Y"],
   headway: 15,
   offset: [1, 11], // antc, sfia
   mcarDelay: false,
