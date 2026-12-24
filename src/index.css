@@ -122,11 +122,39 @@ hr:after {
   margin-right: 1rem;
 }
 
+/**** TIMINGS HEADER/TOOLBAR ****/
+
+#stringlineHeader {
+  font-weight: 300;
+  padding: 0.7rem 1.5rem 0.5rem;
+}
+
+#stringlineHeader span {
+  font-size: 1.1em;
+}
+
+.toolbar {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 1rem;
+  padding: .5rem 1.5rem .3rem;
+  
+  font-weight: 300;
+}
+
+.toolbarItem label {
+  padding-right: .75ch;
+}
+
+.toolbarItem input[type="number"] {
+  width: 4em;
+}
+
 /**** TIMINGS ****/
 
-#timings {
+/*#timings {
   padding: 0.7rem 1rem 0.5rem;
-}
+}*/
 
 #timings svg text {
   font-size: .6667rem;
@@ -155,16 +183,6 @@ svg text.yAxisLabel {
 svg text.xAxisLabel {
   text-anchor: end;
   dominant-baseline: text-before-edge;
-}
-
-#stringlineHeader {
-  margin-bottom: 5px;
-  font-weight: 300;
-  padding: 0.7rem 1.5rem 0.5rem;
-}
-
-#stringlineHeader span {
-  font-size: 1.1em;
 }
 
 /**** HEADER / FOOTER ****/

@@ -1,8 +1,8 @@
-import { SEGMENTS, LINES } from '../lines.js';
+import { SEGMENTS } from '../lines.js';
 
 const segmentKeys = Object.keys(SEGMENTS);
 
-export default function LinesTable({ selectedSegment, selectedLine, onSegmentHover, onLineHover, onLineClick }) {
+export default function LinesTable({ lines, selectedSegment, selectedLine, onSegmentHover, onLineHover, onLineClick }) {
   return (
     <table>
       <colgroup>
@@ -33,7 +33,7 @@ export default function LinesTable({ selectedSegment, selectedLine, onSegmentHov
         </tr>
       </thead>
       <tbody>
-        {LINES.map((line, index) => {
+        {lines.map((line, index) => {
           const hover = {
             onMouseOver: () => onLineHover(index),
             onMouseOut: () => onLineHover(undefined),

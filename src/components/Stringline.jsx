@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { STATIONS } from '../stations.js';
-import { LINES } from '../lines.js';
+import { STRINGLINE_HOURS, STRINGLINE_MINUTES } from "../lines.js";
 import ChartArea from "./ChartArea.jsx";
 
 // chart area edges, in viewBox units
@@ -46,18 +46,79 @@ const buildChartLabel = (line) => {
     `between ${termA} and ${termB}, showing other lines where appropriate.`;
 };
 
-function Stringline({ editingLine }) {
-  const line = LINES[editingLine];
-  const terminals = [line.stations.at(0), line.stations.at(-1)]
-    .map(station => STATIONS[station].name)
-    .sort()
-    .join(' – ');
+function Header({ line, onLineChange }) {
+  const terminals = terminalNames(line).join(' – ');
   
-  const stringlineYHours = 1;
-  const yAxisInMinutes = stringlineYHours * 60;
+  const headwayID = useId();
+  const offsetID = useId();
+  
+  // the offset input edits the "normal" direction until the reverse toggle exists
+  const { headway, offset: [offset, reverseOffset] } = line;
+  
+  const headwayChange = event => {
+    const { valueAsNumber: value } = event.target;
+    
+    // ignore empty, zero, or negative input: a headway below 1 would never finish computing runs
+    if(!(value >= 1)) {
+      return;
+    }
+    
+    // if offset would be out of bounds of the new headway, reset offset to 0
+    const newOffset = offset >= value ? 0 : offset;
+    onLineChange({ headway: value, offset: [newOffset, reverseOffset] });
+  };
+  
+  const offsetChange = event => {
+    const { valueAsNumber: value } = event.target;
+    
+    // ignore empty input
+    if(Number.isNaN(value)) {
+      return;
+    }
+    
+    // keep offset within [0..headway)
+    const newOffset = ((value % headway) + headway) % headway;
+    onLineChange({ offset: [newOffset, reverseOffset] });
+  };
+  
+  return (
+    <>
+      <div id="stringlineHeader" style={{ background: `${line.color}70` }}>
+        <span>{`${line.name} Line (${terminals})`}</span>
+      </div>
+      <div className="toolbar" style={{ background: `${line.color}38` }}>
+        <span className="toolbarItem">
+          <input type="button" value="🔄" title="Reverse Direction" disabled />
+        </span>
+        <span className="toolbarItem">
+          <label htmlFor={headwayID}>Headway</label>
+          <input
+            id={headwayID}
+            type="number"
+            min="2"
+            value={headway}
+            onChange={headwayChange}
+          />
+        </span>
+        <span className="toolbarItem">
+          <label htmlFor={offsetID}>Headway Offset</label>
+          <input
+            id={offsetID}
+            type="number"
+            value={offset}
+            onChange={offsetChange}
+          />
+        </span>
+      </div>
+    </>
+  );
+}
+
+function Stringline({ editingLine, lines, stationLines, onLineChange }) {
+  const line = lines[editingLine];
   
   const yAxisLabels = ["×:00"];
-  for(let i = 0; i < stringlineYHours; i++) {
+  for(let i = 0; i < STRINGLINE_HOURS; i++) {
     ["×:45", "×:30", "×:15", "×:00"].forEach(label => yAxisLabels.push(label));
   }
   
@@ -69,7 +130,7 @@ function Stringline({ editingLine }) {
   // pixels per kilometer
   const xResolution = xAxisLength / line.lineLength;
   // pixels per minute
-  const yResolution = yAxisHeight / yAxisInMinutes;
+  const yResolution = yAxisHeight / STRINGLINE_MINUTES;
   
   const toX = milepoint => milepoint * xResolution + CHART.left;
   // time goes up, but the SVG origin is top-left
@@ -88,9 +149,7 @@ function Stringline({ editingLine }) {
 
   return (
     <div id="timings">
-      <div id="stringlineHeader" style={{ background: `${line.color}50` }}>
-        <span>{`${line.name} Line (${terminals})`}</span>
-      </div>
+      <Header line={line} onLineChange={onLineChange} />
       <svg viewBox={viewBox} role="img" aria-label={buildChartLabel(line)}>
         <defs>
           <clipPath id={chartAreaClipID}>
@@ -109,7 +168,14 @@ function Stringline({ editingLine }) {
         </g>
         
         <g className="runLines" clipPath={`url(#${chartAreaClipID})`}>
-          <ChartArea line={line} editingLine={editingLine} toX={toX} toY={toY} />
+          <ChartArea
+            line={line}
+            editingLine={editingLine}
+            lines={lines}
+            stationLines={stationLines}
+            toX={toX}
+            toY={toY}
+          />
         </g>
         
         {/* put major axes on top of everything */}
@@ -126,10 +192,10 @@ function Stringline({ editingLine }) {
   );
 }
 
-export default function StringlineWrapper({ editingLine }) {
+export default function StringlineWrapper({ editingLine, ...props }) {
   if (editingLine === undefined) {
     return null;
   }
   
-  return <Stringline editingLine={editingLine} />;
+  return <Stringline editingLine={editingLine} {...props} />;
 }

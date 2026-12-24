@@ -2,13 +2,13 @@ import { useEffect, useRef } from 'react';
 import { drawMap, mapCanvasSize } from '../draw/map.js';
 import { useDevicePixelRatio } from './hooks/useDevicePixelRatio.js';
 
-export default function BARTMap({ selectedSegment, selectedLine }) {
+export default function BARTMap({ lines, stationLines, selectedSegment, selectedLine }) {
   const canvasRef = useRef();
   const dpr = useDevicePixelRatio();
 
   useEffect(() => {
-    drawMap(canvasRef.current, { selectedSegment, selectedLine });
-  }, [selectedSegment, selectedLine, dpr]);
+    drawMap(canvasRef.current, { lines, stationLines, selectedSegment, selectedLine });
+  }, [lines, stationLines, selectedSegment, selectedLine, dpr]);
 
   return (
     <div id="map">

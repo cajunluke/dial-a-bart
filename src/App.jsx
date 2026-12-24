@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from "react";
+import { DEFAULT_LINES, buildLine, buildStationLines } from "./lines.js";
 import LinesTable from './components/LinesTable.jsx';
 import BARTMap from './components/BARTMap.jsx';
 import Stringline from './components/Stringline.jsx';
@@ -7,6 +8,18 @@ export default function App() {
   const [selectedSegment, setSelectedSegment] = useState();
   const [selectedLine, setSelectedLine] = useState();
   const [editingLine, setEditingLine] = useState();
+
+  // the editable line configuration, and everything derived from it
+  // (memoized so hovering the table doesn't rebuild the lines)
+  const [lineConfigs, setLineConfigs] = useState(DEFAULT_LINES);
+  const lines = useMemo(() => lineConfigs.map(buildLine), [lineConfigs]);
+  const stationLines = useMemo(() => buildStationLines(lines), [lines]);
+
+  const updateLine = (index, changes) => {
+    setLineConfigs(configs => {
+      return configs.map((config, i) => { return i === index ? { ...config, ...changes } : config; });
+    });
+  };
 
   const toggleEditingLine = index => {
     setEditingLine(current => (current === index ? undefined : index));
@@ -34,6 +47,7 @@ export default function App() {
         </div>
         <hr />
         <LinesTable
+          lines={lines}
           selectedSegment={selectedSegment}
           selectedLine={selectedLine}
           onSegmentHover={setSelectedSegment}
@@ -41,8 +55,18 @@ export default function App() {
           onLineClick={toggleEditingLine}
         />
       </div>
-      <BARTMap selectedSegment={selectedSegment} selectedLine={selectedLine} />
-      <Stringline editingLine={editingLine} />
+      <BARTMap
+        lines={lines}
+        stationLines={stationLines}
+        selectedSegment={selectedSegment}
+        selectedLine={selectedLine}
+      />
+      <Stringline
+        editingLine={editingLine}
+        lines={lines}
+        stationLines={stationLines}
+        onLineChange={changes => updateLine(editingLine, changes)}
+      />
       <footer>
         Created by Bex Fortin. Copyright 2022-2026.
         Data from <a href="https://www.bart.gov/">BART</a> schedules as of November 2022.
