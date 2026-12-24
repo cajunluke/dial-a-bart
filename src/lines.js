@@ -107,9 +107,11 @@ export const SEGMENTS = {
 };
 
 /**
- * The standard (2022-current) configuration of BART's revenue lines.
+ * This contains three default BART configurations: the original 1972 system, the 
+ * 2022-current configuration, and a potential future 2030 system. Each of these has a
+ * name as the key and an array as the value, configured as below:
  * 
- * Each element of this array is an object with the following elements.
+ * Each element of the system array is an object with the following elements.
  * The first set of elements are statically configured:
  * • `name`: string
  *      The line's display name
@@ -150,56 +152,132 @@ export const SEGMENTS = {
  * • `iruns`: array of arrays of { station: string, milepoint: number, minute: number }
  *      The same thing as `runs`, but in the reverse direction
  */
-export const DEFAULT_LINES = [{
-  name: "Yellow",
-  color: "#ffe802",
-  segments: ["C", "CC", "E", "K", "M", "W", "Y"],
-  headway: 15,
-  offset: [1, 11], // antc, sfia
-  mcarDelay: false,
-}, {
-  name: "Red",
-  color: "#ec1c23",
-  segments: ["R", "K", "M", "W"],
-  headway: 15,
-  offset: [12, 3], // rich, mlbr
-  mcarDelay: false,
-}, {
-  name: "Green",
-  color: "#4db947",
-  segments: ["M", "AL", "A", "S"],
-  headway: 15,
-  offset: [13, 3], // daly, bery
-  mcarDelay: false,
-}, {
-  name: "Purple",
-  color: "#ca4dce",
-  segments: ["R", "K", "AL", "L"],
-  headway: 15,
-  offset: [0, 5],
-  mcarDelay: false,
-}, {
-  name: "Orange",
-  color: "#f8a51a",
-  segments: ["C", "K", "AL", "A", "S"],
-  headway: 15,
-  offset: [4, 0], // rich, bery
-  mcarDelay: true,
-}, {
-  name: "Blue",
-  color: "#01aced",
-  segments: ["M", "AL", "L"],
-  headway: 15,
-  offset: [6, 14], // daly, dubl
-  mcarDelay: false,
-}, {
-  name: "Beige",
-  color: "#a8a280",
-  segments: ["H"],
-  headway: 9,
-  offset: [0, 0],
-  mcarDelay: false,
-}];
+const SYSTEMS = {
+  ORIGINAL_1972: [{
+    name: "Yellow",
+    color: "#ffe802",
+    segments: ["C", "K", "M"],
+    headway: 15,
+    offset: [1, 11], // conc, daly
+    mcarDelay: false,
+  }, {
+    name: "Red",
+    color: "#ec1c23",
+    segments: ["R", "K", "M"],
+    headway: 15,
+    offset: [12, 3], // rich, daly
+    mcarDelay: false,
+  }, {
+    name: "Green",
+    color: "#4db947",
+    segments: ["M", "AL", "A"],
+    headway: 15,
+    offset: [13, 3], // daly, frmt
+    mcarDelay: false,
+  }, {
+    name: "Orange",
+    color: "#f8a51a",
+    segments: ["R", "K", "AL", "A", "S"],
+    headway: 15,
+    offset: [4, 0], // rich, frmt
+    mcarDelay: true,
+  }],
+  MODERN_2022: [{
+    name: "Yellow",
+    color: "#ffe802",
+    segments: ["C", "CC", "E", "K", "M", "W", "Y"],
+    headway: 15,
+    offset: [1, 11], // antc, sfia
+    mcarDelay: false,
+  }, {
+    name: "Red",
+    color: "#ec1c23",
+    segments: ["R", "K", "M", "W"],
+    headway: 15,
+    offset: [12, 3], // rich, mlbr
+    mcarDelay: false,
+  }, {
+    name: "Green",
+    color: "#4db947",
+    segments: ["M", "AL", "A", "S"],
+    headway: 15,
+    offset: [13, 3], // daly, bery
+    mcarDelay: false,
+  }, {
+    name: "Orange",
+    color: "#f8a51a",
+    segments: ["R", "K", "AL", "A", "S"],
+    headway: 15,
+    offset: [4, 0], // rich, bery
+    mcarDelay: true,
+  }, {
+    name: "Blue",
+    color: "#01aced",
+    segments: ["M", "AL", "L"],
+    headway: 15,
+    offset: [6, 14], // daly, dubl
+    mcarDelay: false,
+  }, {
+    name: "Beige",
+    color: "#a8a280",
+    segments: ["H"],
+    headway: 9,
+    offset: [0, 0],
+    mcarDelay: false,
+  }],
+  FUTURE_2030: [{
+    name: "Yellow",
+    color: "#ffe802",
+    segments: ["C", "CC", "E", "K", "M", "W", "Y"],
+    headway: 15,
+    offset: [1, 11], // antc, sfia
+    mcarDelay: false,
+  }, {
+    name: "Red",
+    color: "#ec1c23",
+    segments: ["R", "K", "M", "W"],
+    headway: 15,
+    offset: [12, 3], // rich, mlbr
+    mcarDelay: false,
+  }, {
+    name: "Green",
+    color: "#4db947",
+    segments: ["M", "AL", "A", "S"],
+    headway: 15,
+    offset: [13, 3], // daly, bery
+    mcarDelay: false,
+  }, {
+    name: "Purple",
+    color: "#ca4dce",
+    segments: ["R", "K", "AL", "L"],
+    headway: 15,
+    offset: [0, 5], // rich, dubl
+    mcarDelay: false,
+  }, {
+    name: "Orange",
+    color: "#f8a51a",
+    segments: ["C", "CC", "K", "AL", "A", "S"],
+    headway: 15,
+    offset: [4, 0], // rich, bery
+    mcarDelay: true,
+  }, {
+    name: "Blue",
+    color: "#01aced",
+    segments: ["M", "AL", "L"],
+    headway: 15,
+    offset: [6, 14], // daly, dubl
+    mcarDelay: false,
+  }, {
+    name: "Beige",
+    color: "#a8a280",
+    segments: ["H"],
+    headway: 9,
+    offset: [0, 0],
+    mcarDelay: false,
+  }],
+};
+
+export const DEFAULT_LINES = SYSTEMS.MODERN_2022;
 
 const buildStations = (line) => {
   const lineStations = line.segments
