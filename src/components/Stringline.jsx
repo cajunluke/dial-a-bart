@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import { STATIONS } from '../stations.js';
 import { STRINGLINE_HOURS, STRINGLINE_MINUTES } from "../lines.js";
 import ChartArea from "./ChartArea.jsx";
+import Header from "./Header.jsx";
 
 // chart area edges, in viewBox units
 const CHART = Object.freeze({ top: 0, bottom: 500, left: 0, right: 1000 });
@@ -33,86 +34,10 @@ function StationGridLine({ label, at: x }) {
   );
 }
 
-const terminalNames = line => {
-  return [line.stations.at(0), line.stations.at(-1)]
-    .map(station => STATIONS[station].name)
-    .sort();
-};
-
-const buildChartLabel = (line) => {
-  const [termA, termB] = terminalNames(line);
-
-  return `Time–distance chart (stringline) of ${line.name} Line trains ` +
+const buildChartLabel = (name, termA, termB) => {
+  return `Time–distance chart (stringline) of ${name} Line trains ` +
     `between ${termA} and ${termB}, showing other lines where appropriate.`;
 };
-
-function Header({ line, onLineChange }) {
-  const terminals = terminalNames(line).join(' – ');
-  
-  const headwayID = useId();
-  const offsetID = useId();
-  
-  // the offset input edits the "normal" direction until the reverse toggle exists
-  const { headway, offset: [offset, reverseOffset] } = line;
-  
-  const headwayChange = event => {
-    const { valueAsNumber: value } = event.target;
-    
-    // ignore empty, zero, or negative input: a headway below 1 would never finish computing runs
-    if(!(value >= 1)) {
-      return;
-    }
-    
-    // if offset would be out of bounds of the new headway, reset offset to 0
-    const newOffset = offset >= value ? 0 : offset;
-    onLineChange({ headway: value, offset: [newOffset, reverseOffset] });
-  };
-  
-  const offsetChange = event => {
-    const { valueAsNumber: value } = event.target;
-    
-    // ignore empty input
-    if(Number.isNaN(value)) {
-      return;
-    }
-    
-    // keep offset within [0..headway)
-    const newOffset = ((value % headway) + headway) % headway;
-    onLineChange({ offset: [newOffset, reverseOffset] });
-  };
-  
-  return (
-    <>
-      <div id="stringlineHeader" style={{ background: `${line.color}70` }}>
-        <span>{`${line.name} Line (${terminals})`}</span>
-      </div>
-      <div className="toolbar" style={{ background: `${line.color}38` }}>
-        <span className="toolbarItem">
-          <input type="button" value="🔄" title="Reverse Direction" disabled />
-        </span>
-        <span className="toolbarItem">
-          <label htmlFor={headwayID}>Headway</label>
-          <input
-            id={headwayID}
-            type="number"
-            min="2"
-            value={headway}
-            onChange={headwayChange}
-          />
-        </span>
-        <span className="toolbarItem">
-          <label htmlFor={offsetID}>Headway Offset</label>
-          <input
-            id={offsetID}
-            type="number"
-            value={offset}
-            onChange={offsetChange}
-          />
-        </span>
-      </div>
-    </>
-  );
-}
 
 function Stringline({ editingLine, lines, stationLines, onLineChange }) {
   const line = lines[editingLine];
@@ -140,6 +65,8 @@ function Stringline({ editingLine, lines, stationLines, onLineChange }) {
   
   const gridLinesRef = useRef();
   const [viewBox, setViewBox] = useState(CHART_VIEWBOX);
+  
+  const [termA, termB] = [line.stations.at(0), line.stations.at(-1)].map(station => STATIONS[station].name);
 
   // fit the viewBox around the plot area and its axis labels, in viewBox units
   useLayoutEffect(() => {
@@ -149,8 +76,8 @@ function Stringline({ editingLine, lines, stationLines, onLineChange }) {
 
   return (
     <div id="timings">
-      <Header line={line} onLineChange={onLineChange} />
-      <svg viewBox={viewBox} role="img" aria-label={buildChartLabel(line)}>
+      <Header line={line} onLineChange={onLineChange} leftTerminal={termA} rightTerminal={termB} />
+      <svg viewBox={viewBox} role="img" aria-label={buildChartLabel(line.name, termA, termB)}>
         <defs>
           <clipPath id={chartAreaClipID}>
             <rect x={CHART.left} y={CHART.top} width={xAxisLength} height={yAxisHeight} />
