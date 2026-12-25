@@ -73,10 +73,19 @@ function Stringline({ editingLine, lines, stationLines, onLineChange }) {
     const { x, y, width, height } = gridLinesRef.current.getBBox();
     setViewBox(`${x} ${y} ${width} ${height}`);
   }, [line]);
+  
+  const [showPrimaryOnly, setPrimaryOnly] = useState(false);
 
   return (
     <div id="timings">
-      <Header line={line} onLineChange={onLineChange} leftTerminal={termA} rightTerminal={termB} />
+      <Header
+        line={line}
+        onLineChange={onLineChange}
+        leftTerminal={termA}
+        rightTerminal={termB}
+        showPrimaryOnly={showPrimaryOnly}
+        setPrimaryOnly={setPrimaryOnly}
+      />
       <svg viewBox={viewBox} role="img" aria-label={buildChartLabel(line.name, termA, termB)}>
         <defs>
           <clipPath id={chartAreaClipID}>
@@ -102,6 +111,7 @@ function Stringline({ editingLine, lines, stationLines, onLineChange }) {
             stationLines={stationLines}
             toX={toX}
             toY={toY}
+            primaryOnly={showPrimaryOnly}
           />
         </g>
         

@@ -79,7 +79,7 @@ function RunPath({ points, color, primary }) {
   );
 }
 
-export default function ChartArea({ line, editingLine, lines, stationLines, toX, toY }) {
+export default function ChartArea({ line, editingLine, lines, stationLines, toX, toY, primaryOnly }) {
   const visitedStationsByOtherLineIndex = Array.from(lines, () => ({}));
   
   line.runs[0].forEach(({ station, milepoint }) => {
@@ -137,7 +137,7 @@ export default function ChartArea({ line, editingLine, lines, stationLines, toX,
   
   return (
     <>
-      {otherRuns}
+      {primaryOnly ? null : otherRuns}
       {primaries}
     </>
   );

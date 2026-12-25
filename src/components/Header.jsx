@@ -6,7 +6,7 @@ const DIRECTIONS = Object.freeze({
   REVERSE: Object.freeze({ label: "⬅️", index: -1 }),
 });
 
-export default function Header({ line, onLineChange, leftTerminal, rightTerminal }) {
+export default function Header({ line, onLineChange, leftTerminal, rightTerminal, showPrimaryOnly, setPrimaryOnly }) {
   const headwayID = useId();
   const offsetID = useId();
   const reverseOffsetID = useId();
@@ -67,9 +67,8 @@ export default function Header({ line, onLineChange, leftTerminal, rightTerminal
     });
   };
   
-  const [showOthers, setShowOthers] = useState(true);
-  const onShowOthersChange = event => {
-    setShowOthers(event.target.checked);
+  const onShowPrimaryOnly = event => {
+    setPrimaryOnly(event.target.checked);
   };
   
   const showForward = shownDirection === DIRECTIONS.FORWARD || shownDirection === DIRECTIONS.BOTH;
@@ -96,10 +95,10 @@ export default function Header({ line, onLineChange, leftTerminal, rightTerminal
             <input
               type="checkbox"
               id={showOthersID}
-              checked={showOthers}
-              onChange={onShowOthersChange}
+              checked={showPrimaryOnly}
+              onChange={onShowPrimaryOnly}
             />
-            <label htmlFor={showOthersID}>Show All Lines</label>
+            <label htmlFor={showOthersID}>Show {line.name} Line Only</label>
           </span>
         </span>
         <span className="toolbarSection">
