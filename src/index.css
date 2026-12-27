@@ -216,6 +216,57 @@ svg text.xAxisLabel {
   dominant-baseline: text-before-edge;
 }
 
+.chart {
+  position: relative;
+}
+
+/* no inline gap below, so the zoom controls' percentages match the svg */
+.chart svg {
+  display: block;
+}
+
+.zoomControls {
+  position: absolute;
+  margin: .75rem;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #5555;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px #0004;
+}
+
+.zoomControls button {
+  width: 1.875rem;
+  height: 1.875rem;
+  padding: 0;
+  border: none;
+  background: white;
+  color: #333;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.zoomControls button + button {
+  border-top: 1px solid #5555;
+}
+
+.zoomControls button:hover {
+  background: #eee;
+}
+
+.zoomControls button:focus-visible {
+  outline-offset: -2px;
+}
+
+.zoomControls button:disabled {
+  background: #f4f4f4;
+  color: #aaa;
+  cursor: default;
+}
+
 /**** HEADER / FOOTER ****/
 
 header, footer {

@@ -1,9 +1,5 @@
 import { STATIONS } from './stations.js';
 
-// how much time the stringline chart shows
-export const STRINGLINE_HOURS = 1;
-export const STRINGLINE_MINUTES = STRINGLINE_HOURS * 60;
-
 /**
  * The standard (2022-current) configuration of BART's revenue track segments
  * 
@@ -128,9 +124,9 @@ export const SEGMENTS = {
  *      The stations this line runs through in the "normal" direction
  * • `stationAxisLabels`: array of { label: string, code: string, milepoint: number }
  *      The x axis station names and their distance along the line
- * • `runs`: array of arrays of { station: string, milepoint: number, minute: number }
- *      A set of line runs to be charted; each inner array is a single run containing
- *      a set of points containing the station name, line distance, and total run duration so far
+ * • `waypoints`: array of { station: string, milepoint: number, minute: number }
+ *      A single baseline run starting at minute 0: a set of points containing the station name,
+ *      line distance, and total run duration so far
  * • `lineLength`: number
  *      Full line length in kilometers
  * • `lineDuration`: number
@@ -139,6 +135,12 @@ export const SEGMENTS = {
  * And these match the other computed keys but in reverse
  * • `istations`: array of strings
  *      The stations this line runs through in the "reverse" direction
+ * • `iwaypoints`: array of { station: string, milepoint: number, minute: number }
+ *      The same thing as `waypoints`, but in the reverse direction
+ *
+ * `addRuns` then adds the runs to be charted for a given time range:
+ * • `runs`: array of arrays of { station: string, milepoint: number, minute: number }
+ *      Each inner array is a copy of `waypoints`, shifted to that run's starting minute
  * • `iruns`: array of arrays of { station: string, milepoint: number, minute: number }
  *      The same thing as `runs`, but in the reverse direction
  */
@@ -353,13 +355,13 @@ const computeBaselineRun = (stations, mcarDelay) => {
  * the lower bound is the earliest run that ends in the chart area
  *   • this is the run that starts after T-(lineDuration) minutes
  * the upper bound is the latest run that starts in the chart area
- *   • this is the run that starts before T+STRINGLINE_MINUTES minutes
+ *   • this is the run that starts before T+(range) minutes
  */
-const computeRunStarts = (baseOffset, lineDuration, headway) => {
+const computeRunStarts = (baseOffset, lineDuration, headway, range) => {
   const runStarts = [];
 
-  // find the runs between T+0 and T+STRINGLINE_MINUTES
-  for(let s = baseOffset; s < STRINGLINE_MINUTES; s += headway) {
+  // find the runs between T+0 and T+(range)
+  for(let s = baseOffset; s < range; s += headway) {
     runStarts.push(s);
   }
   // find the runs between T+0 and T-(lineDuration)
@@ -373,14 +375,14 @@ const computeRunStarts = (baseOffset, lineDuration, headway) => {
   return runStarts;
 };
 
-const buildRuns = (waypoints, startOffset, lineDuration, headway) => {
-  return computeRunStarts(startOffset, lineDuration, headway).map(start => {
+const buildRuns = (waypoints, startOffset, lineDuration, headway, range) => {
+  return computeRunStarts(startOffset, lineDuration, headway, range).map(start => {
     return waypoints.map(point => ({ ...point, minute: point.minute + start }));
   });
 };
 
 /**
- * derive everything the UI draws for one line from its static configuration
+ * derive everything about one line that doesn't depend on the chart's time range
  * (see `DEFAULT_LINES` for the fields); returns a new object and changes nothing
  */
 export const buildLine = config => {
@@ -404,8 +406,21 @@ export const buildLine = config => {
     stationAxisLabels: forward.stationAxisLabels,
     lineLength,
     lineDuration,
-    runs: buildRuns(forward.waypoints, config.offset[0], lineDuration, config.headway),
-    iruns: buildRuns(reverse.waypoints, config.offset[1], lineDuration, config.headway),
+    waypoints: forward.waypoints,
+    iwaypoints: reverse.waypoints,
+  };
+};
+
+/**
+ * add the runs that show in a chart covering `range` minutes; returns a new object and changes nothing
+ */
+export const addRuns = (line, range) => {
+  const { waypoints, iwaypoints, offset: [offset, reverseOffset], lineDuration, headway } = line;
+  
+  return {
+    ...line,
+    runs: buildRuns(waypoints, offset, lineDuration, headway, range),
+    iruns: buildRuns(iwaypoints, reverseOffset, lineDuration, headway, range),
   };
 };
 
