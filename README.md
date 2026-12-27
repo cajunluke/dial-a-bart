@@ -14,13 +14,16 @@ Requires Node 24, pinned in `.node-version`.
 ```sh
 npm ci        # install the exact dependency versions from package-lock.json
 npm run dev   # dev server at http://localhost:5173/dial-a-bart/
+npm test      # run the unit tests once (npm run test:watch re-runs on changes)
 ```
 
-The app uses React and Vite. Everything is in `src/`:
+The app uses React and Vite. Production code is in `src/`:
 
 - `stations.js`, `lines.js`, `landforms.js`: system and map data
-- `draw/`: canvas drawing for the map and stringline charts
+- `draw/`: canvas drawing for the map
 - `components/`: React components
+
+Unit tests use Vitest and are in `test/`, which mirrors `src/`.
 
 ## Building
 
