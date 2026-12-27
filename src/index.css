@@ -137,6 +137,7 @@ hr:after {
   display: flex;
   flex-flow: row nowrap;
   justify-content: space-between;
+  align-items: center;
   gap: 1rem;
   padding: .5rem 1.5rem .3rem;
   
@@ -146,6 +147,7 @@ hr:after {
 .toolbar .toolbarSection {
   display: flex;
   flex-flow: row wrap;
+  align-items: center;
   gap: 1rem;
 }
 
@@ -159,6 +161,24 @@ hr:after {
 
 .toolbarItem input[type="number"] {
   width: 4em;
+}
+
+/* just the emoji, without the browser's button chrome */
+.toolbarItem input[type="button"] {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: larger;
+  cursor: pointer;
+}
+
+.toolbarItem input[type="button"]:hover {
+  filter: brightness(.8);
+}
+
+.toolbarItem input[type="button"]:active {
+  filter: brightness(.65);
 }
 
 /**** TIMINGS ****/
