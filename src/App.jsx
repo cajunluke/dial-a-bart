@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { DEFAULT_LINES, buildLine, buildStationLines } from "./lines.js";
+import { DEFAULT_SYSTEM, SYSTEMS, buildLine, buildStationLines } from "./lines.js";
 import LinesTable from './components/LinesTable.jsx';
 import BARTMap from './components/BARTMap.jsx';
 import Stringline from './components/Stringline.jsx';
@@ -11,9 +11,17 @@ export default function App() {
 
   // the editable line configuration, and everything derived from it
   // (memoized so hovering the table doesn't rebuild the lines)
-  const [lineConfigs, setLineConfigs] = useState(DEFAULT_LINES);
+  const [system, setSystem] = useState(DEFAULT_SYSTEM);
+  const [lineConfigs, setLineConfigs] = useState(SYSTEMS[DEFAULT_SYSTEM].lines);
   const lines = useMemo(() => lineConfigs.map(buildLine), [lineConfigs]);
   const stationLines = useMemo(() => buildStationLines(lines), [lines]);
+
+  // load a system's lines, discarding any edits; close the chart, as its line may not exist there
+  const changeSystem = key => {
+    setSystem(key);
+    setLineConfigs(SYSTEMS[key].lines);
+    setEditingLine(undefined);
+  };
 
   const updateLine = (index, changes) => {
     setLineConfigs(configs => {
@@ -47,6 +55,8 @@ export default function App() {
         </div>
         <hr />
         <LinesTable
+          system={system}
+          onSystemChange={changeSystem}
           lines={lines}
           selectedSegment={selectedSegment}
           selectedLine={selectedLine}

@@ -32,10 +32,16 @@ export const SEGMENTS = {
     connections: { AL: "bayf", S: "warm" },
   },
   C: {
-    // Originally terminated at Concord and subsequently extended
+    // Originally terminated at Concord
     name: "Concord Line",
-    stations: ["pitt", "ncon", "conc", "phil", "wcrk", "lafy", "orin", "rock"],
-    connections: { K: "mcar", E: "pctr" },
+    stations: ["conc", "phil", "wcrk", "lafy", "orin", "rock"],
+    connections: { K: "mcar", CC: "ncon" },
+  },
+  CC: {
+    // Extension of the Concord line into central Contra Costa County
+    name: "Contra Costa Line",
+    stations: ["pitt", "ncon"],
+    connections: { C: "conc", E: "pctr" },
   },
   K: {
     // It's the K line because it points in four directions like the capital letter K
@@ -101,9 +107,15 @@ export const SEGMENTS = {
 };
 
 /**
- * The standard (2022-current) configuration of BART's revenue lines.
+ * This contains three default BART configurations: the original 1972 system, the 
+ * 2022-current configuration, and a potential future 2030 system. The keys identify
+ * the systems, and the values are objects with these keys:
+ * • `name`: string
+ *      The system's display name
+ * • `lines`: array of objects
+ *      The system's lines, configured as below
  * 
- * Each element of this array is an object with the following elements.
+ * Each element of the `lines` array is an object with the following elements.
  * The first set of elements are statically configured:
  * • `name`: string
  *      The line's display name
@@ -144,49 +156,141 @@ export const SEGMENTS = {
  * • `iruns`: array of arrays of { station: string, milepoint: number, minute: number }
  *      The same thing as `runs`, but in the reverse direction
  */
-export const DEFAULT_LINES = [{
-  name: "Yellow",
-  color: "#ffe802",
-  segments: ["C", "E", "K", "M", "W", "Y"],
-  headway: 15,
-  offset: [1, 11], // antc, sfia
-  mcarDelay: false,
-}, {
-  name: "Red",
-  color: "#ec1c23",
-  segments: ["R", "K", "M", "W"],
-  headway: 15,
-  offset: [12, 3], // rich, mlbr
-  mcarDelay: false,
-}, {
-  name: "Green",
-  color: "#4db947",
-  segments: ["M", "AL", "A", "S"],
-  headway: 15,
-  offset: [13, 3], // daly, bery
-  mcarDelay: false,
-}, {
-  name: "Orange",
-  color: "#f8a51a",
-  segments: ["R", "K", "AL", "A", "S"],
-  headway: 15,
-  offset: [4, 0], // rich, bery
-  mcarDelay: true,
-}, {
-  name: "Blue",
-  color: "#01aced",
-  segments: ["M", "AL", "L"],
-  headway: 15,
-  offset: [6, 14], // daly, dubl
-  mcarDelay: false,
-}, {
-  name: "Beige",
-  color: "#a8a280",
-  segments: ["H"],
-  headway: 9,
-  offset: [0, 0],
-  mcarDelay: false,
-}];
+export const SYSTEMS = {
+  ORIGINAL_1972: {
+    name: "Original (1972)",
+    lines: [{
+      name: "Yellow",
+      color: "#ffe802",
+      segments: ["C", "K", "M"],
+      headway: 15,
+      offset: [1, 11], // conc, daly
+      mcarDelay: false,
+    }, {
+      name: "Red",
+      color: "#ec1c23",
+      segments: ["R", "K", "M"],
+      headway: 15,
+      offset: [12, 3], // rich, daly
+      mcarDelay: false,
+    }, {
+      name: "Green",
+      color: "#4db947",
+      segments: ["M", "AL", "A"],
+      headway: 15,
+      offset: [13, 3], // daly, frmt
+      mcarDelay: false,
+    }, {
+      name: "Orange",
+      color: "#f8a51a",
+      segments: ["R", "K", "AL", "A"],
+      headway: 15,
+      offset: [4, 0], // rich, frmt
+      mcarDelay: true,
+    }],
+  },
+  MODERN_2022: {
+    name: "Modern (2022)",
+    lines: [{
+      name: "Yellow",
+      color: "#ffe802",
+      segments: ["C", "CC", "E", "K", "M", "W", "Y"],
+      headway: 15,
+      offset: [1, 11], // antc, sfia
+      mcarDelay: false,
+    }, {
+      name: "Red",
+      color: "#ec1c23",
+      segments: ["R", "K", "M", "W"],
+      headway: 15,
+      offset: [12, 3], // rich, mlbr
+      mcarDelay: false,
+    }, {
+      name: "Green",
+      color: "#4db947",
+      segments: ["M", "AL", "A", "S"],
+      headway: 15,
+      offset: [13, 3], // daly, bery
+      mcarDelay: false,
+    }, {
+      name: "Orange",
+      color: "#f8a51a",
+      segments: ["R", "K", "AL", "A", "S"],
+      headway: 15,
+      offset: [4, 0], // rich, bery
+      mcarDelay: true,
+    }, {
+      name: "Blue",
+      color: "#01aced",
+      segments: ["M", "AL", "L"],
+      headway: 15,
+      offset: [6, 14], // daly, dubl
+      mcarDelay: false,
+    }, {
+      name: "Beige",
+      color: "#a8a280",
+      segments: ["H"],
+      headway: 9,
+      offset: [0, 0],
+      mcarDelay: false,
+    }],
+  },
+  FUTURE_2030: {
+    name: "Future (proposal)",
+    lines: [{
+      name: "Yellow",
+      color: "#ffe802",
+      segments: ["C", "CC", "E", "K", "M", "W", "Y"],
+      headway: 15,
+      offset: [1, 11], // antc, sfia
+      mcarDelay: false,
+    }, {
+      name: "Red",
+      color: "#ec1c23",
+      segments: ["R", "K", "M", "W"],
+      headway: 15,
+      offset: [12, 3], // rich, mlbr
+      mcarDelay: false,
+    }, {
+      name: "Green",
+      color: "#4db947",
+      segments: ["M", "AL", "A", "S"],
+      headway: 15,
+      offset: [13, 3], // daly, bery
+      mcarDelay: false,
+    }, {
+      name: "Purple",
+      color: "#ca4dce",
+      segments: ["R", "K", "AL", "L"],
+      headway: 15,
+      offset: [0, 5], // rich, dubl
+      mcarDelay: false,
+    }, {
+      name: "Orange",
+      color: "#f8a51a",
+      segments: ["C", "CC", "K", "AL", "A", "S"],
+      headway: 15,
+      offset: [4, 0], // pitt, bery
+      mcarDelay: true,
+    }, {
+      name: "Blue",
+      color: "#01aced",
+      segments: ["M", "AL", "L"],
+      headway: 15,
+      offset: [6, 14], // daly, dubl
+      mcarDelay: false,
+    }, {
+      name: "Beige",
+      color: "#a8a280",
+      segments: ["H"],
+      headway: 9,
+      offset: [0, 0],
+      mcarDelay: false,
+    }],
+  },
+};
+
+export const DEFAULT_SYSTEM = "MODERN_2022";
 
 const buildStations = (line) => {
   const lineStations = line.segments
@@ -204,23 +308,10 @@ const buildStations = (line) => {
   });
   
   // bart doesn't have cycles, so I didn't bother checking for that
-  // also *one* of the ends has to be a terminal station, so no trying to simulate short-turns like 24th-pctr
-  
-  // this will be the first endpoint we find
-  let endpoint = undefined;
+
   lineStations.forEach(station => {
     const { links = [] } = STATIONS[station];
-    
-    if(links.length === 0) {
-      // not sure how we got here; go to next
-      return;
-    }
-    
-    if(links.length === 1 && endpoint === undefined) {
-      // this is a terminal station and we haven't found an endpoint yet; this is our end
-      endpoint = station;
-    }
-    
+
     links.forEach(link => {
       // if this link is in the station list
       if(nodes[link.station]) {
@@ -228,9 +319,13 @@ const buildStations = (line) => {
       }
     });
   });
-  
+
+  // a terminal of this line has exactly one neighbor on this line,
+  // even if the track continues onto segments the line doesn't use
+  const endpoint = lineStations.find(station => nodes[station].adjacent.length === 1);
+
   if(endpoint === undefined) {
-    throw `A line endpoint was not found for ${line.name}! You may have tried to declare a short-turn line.`;
+    throw `A line endpoint was not found for ${line.name}! Its segments may form a loop or not connect.`;
   }
   
   // output data structure
@@ -383,7 +478,7 @@ const buildRuns = (waypoints, startOffset, lineDuration, headway, range) => {
 
 /**
  * derive everything about one line that doesn't depend on the chart's time range
- * (see `DEFAULT_LINES` for the fields); returns a new object and changes nothing
+ * (see `SYSTEMS` for the fields); returns a new object and changes nothing
  */
 export const buildLine = config => {
   const stations = buildStations(config);
@@ -422,6 +517,24 @@ export const addRuns = (line, range) => {
     runs: buildRuns(waypoints, offset, lineDuration, headway, range),
     iruns: buildRuns(iwaypoints, reverseOffset, lineDuration, headway, range),
   };
+};
+
+/**
+ * the stations where two lines touch but don't interline: both stop there, but
+ * neither line's previous or next station is shared with the other line
+ */
+export const findTouchingStations = (aStations, bStations) => {
+  const sharesNoNeighbor = (stations, otherStations, station) => {
+    const index = stations.indexOf(station);
+    const neighbors = [stations[index - 1], stations[index + 1]];
+    return neighbors.every(neighbor => !otherStations.includes(neighbor));
+  };
+  
+  return aStations.filter(station => {
+    return bStations.includes(station)
+      && sharesNoNeighbor(aStations, bStations, station)
+      && sharesNoNeighbor(bStations, aStations, station);
+  });
 };
 
 /**
