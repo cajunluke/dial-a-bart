@@ -8,7 +8,7 @@
     "build": "vite build",
     "clean": "git clean -fdX",
     "preview": "vite preview",
-    "lint": "eslint .",
+    "lint": "eslint . && stylelint \"src/**/*.scss\"",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -30,6 +30,8 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
     "sass": "^1.109.0",
+    "stylelint": "^18.3.0",
+    "stylelint-config-recommended-scss": "^18.0.0",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
