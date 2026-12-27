@@ -1,6 +1,6 @@
 import { LANDFORMS } from '../landforms.js';
 import { STATIONS } from '../stations.js';
-import { SEGMENTS, LINES } from '../lines.js';
+import { SEGMENTS } from '../lines.js';
 
 export const mapCanvasSize = { width: 700, height: 557 };
 
@@ -40,7 +40,8 @@ const drawLines = (context, lines, state) => {
     context.lineWidth = isSelected ? 5 : 3;
     
     const points = line.stations.map(station => {
-      const { location, visitingLines, angle } = STATIONS[station];
+      const { location, angle } = STATIONS[station];
+      const visitingLines = state.stationLines[station].length;
       
       const point = convertPoint(location);
       
@@ -205,7 +206,7 @@ export const drawMap = (map, state) => {
   });
   
   // draw lines
-  drawLines(context, LINES, state);
+  drawLines(context, state.lines, state);
   
   // draw station circles
   // if no selected segment, highlight nothing

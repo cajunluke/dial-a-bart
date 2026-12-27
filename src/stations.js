@@ -15,9 +15,7 @@
  * • `angle`: number
  *      The angle the line to the station name should be at; this also affects the track line adjacency
  *
- * These other attributes are computed based on the lines that visit these stations:
- * • `lines`: array of numbers
- •      Each number is the index of a line that visits this station
+ * Which lines visit each station is derived from the line configuration by `buildStationLines` in lines.js.
  */
 export const STATIONS = {
   ["12th"]: {

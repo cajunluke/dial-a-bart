@@ -122,11 +122,70 @@ hr:after {
   margin-right: 1rem;
 }
 
+/**** TIMINGS HEADER/TOOLBAR ****/
+
+#stringlineHeader {
+  font-weight: 300;
+  padding: 0.7rem 1.5rem 0.5rem;
+}
+
+#stringlineHeader span {
+  font-size: 1.1em;
+}
+
+.toolbar {
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: .5rem 1.5rem .3rem;
+  
+  font-weight: 300;
+}
+
+.toolbar .toolbarSection {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.toolbarItem.hidden {
+  visibility: hidden;
+}
+
+.toolbarItem label {
+  padding-right: .75ch;
+}
+
+.toolbarItem input[type="number"] {
+  width: 4em;
+}
+
+/* just the emoji, without the browser's button chrome */
+.toolbarItem input[type="button"] {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: larger;
+  cursor: pointer;
+}
+
+.toolbarItem input[type="button"]:hover {
+  filter: brightness(.8);
+}
+
+.toolbarItem input[type="button"]:active {
+  filter: brightness(.65);
+}
+
 /**** TIMINGS ****/
 
-#timings {
+/*#timings {
   padding: 0.7rem 1rem 0.5rem;
-}
+}*/
 
 #timings svg text {
   font-size: .6667rem;
@@ -157,14 +216,55 @@ svg text.xAxisLabel {
   dominant-baseline: text-before-edge;
 }
 
-#stringlineHeader {
-  margin-bottom: 5px;
-  font-weight: 300;
-  padding: 0.7rem 1.5rem 0.5rem;
+.chart {
+  position: relative;
 }
 
-#stringlineHeader span {
-  font-size: 1.1em;
+/* no inline gap below, so the zoom controls' percentages match the svg */
+.chart svg {
+  display: block;
+}
+
+.zoomControls {
+  position: absolute;
+  margin: .75rem;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #5555;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px #0004;
+}
+
+.zoomControls button {
+  width: 1.875rem;
+  height: 1.875rem;
+  padding: 0;
+  border: none;
+  background: white;
+  color: #333;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.zoomControls button + button {
+  border-top: 1px solid #5555;
+}
+
+.zoomControls button:hover {
+  background: #eee;
+}
+
+.zoomControls button:focus-visible {
+  outline-offset: -2px;
+}
+
+.zoomControls button:disabled {
+  background: #f4f4f4;
+  color: #aaa;
+  cursor: default;
 }
 
 /**** HEADER / FOOTER ****/
