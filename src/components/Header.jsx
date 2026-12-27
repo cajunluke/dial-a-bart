@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { DIRECTIONS, showsForward, showsReverse } from "../directions.js";
+import { showsForward, showsReverse, stepDirection } from "../directions.js";
 
 export default function Header({
   line,
@@ -58,16 +58,15 @@ export default function Header({
     onLineChange({ offset: [offset, newReverseOffset] });
   };
   
-  const toggleDirections = () => {
-    setShownDirection((oldDirection) => {
-      if(oldDirection === DIRECTIONS.FORWARD) {
-        return DIRECTIONS.BOTH;
-      } else if(oldDirection === DIRECTIONS.BOTH) {
-        return DIRECTIONS.REVERSE;
-      } else if(oldDirection === DIRECTIONS.REVERSE) {
-        return DIRECTIONS.FORWARD;
-      }
-    });
+  const onDirectionClick = event => {
+    const by = event.shiftKey ? -1 : 1;
+    setShownDirection(direction => stepDirection(direction, by));
+  };
+  
+  const onDirectionContextMenu = event => {
+    // step backwards instead of opening the browser's menu
+    event.preventDefault();
+    setShownDirection(direction => stepDirection(direction, -1));
   };
   
   const onShowPrimaryOnly = event => {
@@ -118,8 +117,9 @@ export default function Header({
             <input
               type="button"
               value={shownDirection.label}
-              title="Toggle which directions to show"
-              onClick={toggleDirections}
+              title="Toggle which directions to show (shift-click or right-click to go back)"
+              onClick={onDirectionClick}
+              onContextMenu={onDirectionContextMenu}
             />
           </span>
           <span className={showForward ? "toolbarItem" : "toolbarItem hidden"}>
