@@ -26,6 +26,7 @@ header {
 
 #map {
   grid-area: map;
+  position: relative;
 }
 
 #timings {
@@ -129,6 +130,20 @@ hr:after {
 
 #map .frame {
   margin-right: 1rem;
+}
+
+.mapTooltip {
+  position: absolute;
+  /* centered above the dot; the 2px is the canvas's border */
+  transform: translate(calc(-50% + 2px), calc(-100% - 8px));
+  padding: .25rem .5rem;
+  border-radius: 4px;
+  background: #333;
+  color: white;
+  font-size: .8rem;
+  white-space: nowrap;
+  /* don't take the mouse away from the canvas, which would make the tooltip flicker */
+  pointer-events: none;
 }
 
 /**** TIMINGS HEADER/TOOLBAR ****/

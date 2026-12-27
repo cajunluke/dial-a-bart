@@ -15,6 +15,50 @@ const convertPoint = ({ x, y }) => {
   };
 };
 
+// where each station's dot and label are drawn, in CSS pixels
+const STATION_POSITIONS = Object.entries(STATIONS).map(([code, { location, angle }]) => {
+  const { x, y } = convertPoint(location);
+  const radians = angle / 180 * Math.PI;
+  
+  // the label starts just past the end of the 10px leader line
+  const label = { x: x + 13 * Math.sin(radians), y: y + 13 * Math.cos(radians) + 2 };
+  return { code, x, y, label };
+});
+
+// hover areas: a little larger than the 5px dot, and the approximate size of a four-letter label
+const DOT_HOVER_RADIUS = 7;
+const LABEL_SIZE = Object.freeze({ width: 24, height: 12 });
+
+/**
+ * the code of the station whose dot or label is at a point on the map (in CSS pixels), if any
+ */
+export const stationAt = ({ x, y }) => {
+  const dot = STATION_POSITIONS.find(station => {
+    return Math.hypot(x - station.x, y - station.y) <= DOT_HOVER_RADIUS;
+  });
+  if(dot) {
+    return dot.code;
+  }
+  
+  // some labels overlap, so choose the one whose center is closest
+  let closestCode;
+  let closestDistance = Infinity;
+  STATION_POSITIONS.forEach(({ code, label }) => {
+    // `label` is the left end of the text's baseline
+    const dx = Math.abs(x - (label.x + LABEL_SIZE.width / 2));
+    const dy = Math.abs(y - (label.y - 4));
+    const distance = Math.hypot(dx, dy);
+    
+    if(dx <= LABEL_SIZE.width / 2 && dy <= LABEL_SIZE.height / 2 && distance < closestDistance) {
+      closestCode = code;
+      closestDistance = distance;
+    }
+  });
+  return closestCode;
+};
+
+export const stationPosition = code => STATION_POSITIONS.find(station => station.code === code);
+
 const getTangent = degrees => {
   // for horizontal and vertical cases, we want a convenient, round number to check against
   switch(degrees) {
@@ -216,8 +260,8 @@ export const drawMap = (map, state) => {
   // if no selected segment, highlight nothing
   const highlightStations = SEGMENTS[state.selectedSegment]?.stations ?? [];
   
-  Object.entries(STATIONS).forEach(([code, { location, angle }]) => {
-    const { x, y } = convertPoint(location);
+  STATION_POSITIONS.forEach(({ code, x, y, label }) => {
+    const { angle } = STATIONS[code];
     
     // `stationLines` only has entries for stations that at least one line visits
     const colors = state.stationLines[code] ? SERVED_COLORS : UNSERVED_COLORS;
@@ -226,15 +270,15 @@ export const drawMap = (map, state) => {
         
     context.beginPath();
     
-    let lineLength = 10;
+    const lineLength = 10;
     
     context.strokeStyle = colors.leader;
     context.lineWidth = 2;
     
     context.moveTo(x, y);
     
-    let xOffset = lineLength * Math.sin(angle / 180 * Math.PI);
-    let yOffset = lineLength * Math.cos(angle / 180 * Math.PI);
+    const xOffset = lineLength * Math.sin(angle / 180 * Math.PI);
+    const yOffset = lineLength * Math.cos(angle / 180 * Math.PI);
     
     context.lineTo(x + xOffset, y + yOffset);
     
@@ -261,15 +305,10 @@ export const drawMap = (map, state) => {
     // draw station name
     context.beginPath();
     
-    // extend "line" to reach text
-    lineLength += 3;
-    xOffset = lineLength * Math.sin(angle / 180 * Math.PI);
-    yOffset = lineLength * Math.cos(angle / 180 * Math.PI);
-    
     context.fillStyle = colors.name;
     context.lineWidth = 1;
     context.font = "11px sans-serif";
-    context.fillText(code, x + xOffset, y + yOffset + 2);
+    context.fillText(code, label.x, label.y);
     
     context.closePath();
   });
