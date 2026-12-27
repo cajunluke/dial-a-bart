@@ -4,6 +4,10 @@ import { SEGMENTS } from '../lines.js';
 
 export const mapCanvasSize = { width: 700, height: 557 };
 
+// station colors, depending on whether any line stops there
+const SERVED_COLORS = Object.freeze({ leader: "#7d7d7d", circle: "black", name: "black" });
+const UNSERVED_COLORS = Object.freeze({ leader: "#aaa", circle: "#aaa", name: "#aaa" });
+
 const convertPoint = ({ x, y }) => {
   return {
     x: Math.round(x * mapCanvasSize.width), 
@@ -215,13 +219,16 @@ export const drawMap = (map, state) => {
   Object.entries(STATIONS).forEach(([code, { location, angle }]) => {
     const { x, y } = convertPoint(location);
     
+    // `stationLines` only has entries for stations that at least one line visits
+    const colors = state.stationLines[code] ? SERVED_COLORS : UNSERVED_COLORS;
+    
     // draw line to station text along station angle
         
     context.beginPath();
     
     let lineLength = 10;
     
-    context.strokeStyle = "#7d7d7d";
+    context.strokeStyle = colors.leader;
     context.lineWidth = 2;
     
     context.moveTo(x, y);
@@ -243,7 +250,7 @@ export const drawMap = (map, state) => {
       context.fillStyle = "white";
     }
     
-    context.strokeStyle = "black";
+    context.strokeStyle = colors.circle;
     context.lineWidth = 1;
     
     context.ellipse(x, y, 5, 5, 0, 0, 2 * Math.PI);
@@ -259,7 +266,7 @@ export const drawMap = (map, state) => {
     xOffset = lineLength * Math.sin(angle / 180 * Math.PI);
     yOffset = lineLength * Math.cos(angle / 180 * Math.PI);
     
-    context.fillStyle = "black";
+    context.fillStyle = colors.name;
     context.lineWidth = 1;
     context.font = "11px sans-serif";
     context.fillText(code, x + xOffset, y + yOffset + 2);
