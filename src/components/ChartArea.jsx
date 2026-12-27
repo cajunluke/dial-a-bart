@@ -57,9 +57,9 @@ const findDirectionalRun = (controlStations, dirA, dirB) => {
   // the direction with more stations remaining does in the same direction as the selection
   if(countAs > countBs) {
     return dirA;
-  } else {
+  } 
     return dirB;
-  }
+  
 };
 
 function RunPath({ points, color, primary }) {

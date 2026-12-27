@@ -13,6 +13,10 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      "no-else-return": ["error", { allowElseIf: false }],
+      curly: ["error", "all"],
+    },
   },
   {
     files: ['src/**/*.{js,jsx}'],
