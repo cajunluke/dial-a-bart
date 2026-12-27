@@ -520,6 +520,24 @@ export const addRuns = (line, range) => {
 };
 
 /**
+ * the stations where two lines touch but don't interline: both stop there, but
+ * neither line's previous or next station is shared with the other line
+ */
+export const findTouchingStations = (aStations, bStations) => {
+  const sharesNoNeighbor = (stations, otherStations, station) => {
+    const index = stations.indexOf(station);
+    const neighbors = [stations[index - 1], stations[index + 1]];
+    return neighbors.every(neighbor => !otherStations.includes(neighbor));
+  };
+  
+  return aStations.filter(station => {
+    return bStations.includes(station)
+      && sharesNoNeighbor(aStations, bStations, station)
+      && sharesNoNeighbor(bStations, aStations, station);
+  });
+};
+
+/**
  * which lines visit each station: { [station code]: array of line indexes }
  */
 export const buildStationLines = lines => {

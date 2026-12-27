@@ -1,3 +1,4 @@
+import { findTouchingStations } from "../lines.js";
 
 /**
  * Get the run that intersects the selected line in the correct direction
@@ -79,6 +80,31 @@ function RunPath({ points, color, primary }) {
   );
 }
 
+// how far to move dots at the terminals in from the plot's edge so that they aren't cut in half,
+// in viewBox units
+const TERMINAL_DOT_INSET = 3;
+
+/**
+ * A train stopping where its line only touches the edited line: a dot at its arrival
+ * and another at its departure, joined by a line
+ */
+function TouchDots({ points, color }) {
+  const start = points.at(0);
+  const end = points.at(-1);
+  
+  // the round caps are the dots, so they're always as wide as the other lines' strokes;
+  // a train with only one point gets a zero-length line, which draws as a single dot
+  return (
+    <path
+      d={`M ${start.x} ${start.y} L ${end.x} ${end.y}`}
+      stroke={color}
+      strokeWidth={3}
+      strokeLinecap="round"
+      fill="none"
+    />
+  );
+}
+
 export default function ChartArea({
   line,
   editingLine,
@@ -94,12 +120,17 @@ export default function ChartArea({
   // opposite terminal, so position every run by its stations' forward milepoints
   const milepoints = {};
   const visitedStationsByOtherLineIndex = Array.from(lines, () => ({}));
+  const touchingStationsByLineIndex = lines.map(({ stations }) => {
+    return findTouchingStations(line.stations, stations);
+  });
   
   line.stationAxisLabels.forEach(({ code: station, milepoint }) => {
     milepoints[station] = milepoint;
     
     stationLines[station].forEach(lineIndex => {
-      if(lineIndex !== editingLine) {
+      // stations that only touch are drawn as dots instead of as part of a run
+      const isTouching = touchingStationsByLineIndex[lineIndex].includes(station);
+      if(lineIndex !== editingLine && !isTouching) {
         visitedStationsByOtherLineIndex[lineIndex][station] = milepoint;
       }
     });
@@ -143,6 +174,37 @@ export default function ChartArea({
     });
   });
   
+  // the edited line's terminals are on the plot's left and right edges
+  const getDotInset = station => {
+    if(station === line.stations.at(0)) {
+      return TERMINAL_DOT_INSET;
+    }
+    if(station === line.stations.at(-1)) {
+      return -TERMINAL_DOT_INSET;
+    }
+    return 0;
+  };
+  
+  // lines that only touch run neither with nor against this line, so show their trains in both directions
+  const touches = touchingStationsByLineIndex.flatMap((touchingStations, lineIndex) => {
+    const { name, color, runs, iruns } = lines[lineIndex];
+    
+    return touchingStations.flatMap(station => {
+      return [["forward", runs], ["reverse", iruns]].flatMap(([direction, directionRuns]) => {
+        // skip trains that end here: only those that leave matter
+        const leavingRuns = directionRuns.filter(waypoints => waypoints.at(-1).station !== station);
+        
+        return leavingRuns.map(waypoints => {
+          const stops = waypoints.filter(waypoint => waypoint.station === station);
+          const inset = getDotInset(station);
+          const points = toPoints(stops).map(({ x, y }) => ({ x: x + inset, y }));
+          const key = `${name}${direction}${station}${waypoints[0].minute}`;
+          return <TouchDots key={key} color={color} points={points} />;
+        });
+      });
+    });
+  });
+  
   const primaries = directions.flatMap(({ direction, runs }) => {
     return runs.map(waypoints => {
       const key = `${line.name}${direction}${waypoints[0].minute}`;
@@ -154,6 +216,7 @@ export default function ChartArea({
     <>
       {primaryOnly ? null : otherRuns}
       {primaries}
+      {primaryOnly ? null : touches}
     </>
   );
 }
