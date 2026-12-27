@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { STATIONS } from '../stations.js';
 import { STRINGLINE_HOURS, STRINGLINE_MINUTES } from "../lines.js";
+import { DIRECTIONS, showsForward, showsReverse } from "../directions.js";
 import ChartArea from "./ChartArea.jsx";
 import Header from "./Header.jsx";
 
@@ -75,6 +76,7 @@ function Stringline({ editingLine, lines, stationLines, onLineChange }) {
   }, [line]);
   
   const [showPrimaryOnly, setPrimaryOnly] = useState(false);
+  const [shownDirection, setShownDirection] = useState(DIRECTIONS.FORWARD);
 
   return (
     <div id="timings">
@@ -85,6 +87,8 @@ function Stringline({ editingLine, lines, stationLines, onLineChange }) {
         rightTerminal={termB}
         showPrimaryOnly={showPrimaryOnly}
         setPrimaryOnly={setPrimaryOnly}
+        shownDirection={shownDirection}
+        setShownDirection={setShownDirection}
       />
       <svg viewBox={viewBox} role="img" aria-label={buildChartLabel(line.name, termA, termB)}>
         <defs>
@@ -112,6 +116,8 @@ function Stringline({ editingLine, lines, stationLines, onLineChange }) {
             toX={toX}
             toY={toY}
             primaryOnly={showPrimaryOnly}
+            showForward={showsForward(shownDirection)}
+            showReverse={showsReverse(shownDirection)}
           />
         </g>
         

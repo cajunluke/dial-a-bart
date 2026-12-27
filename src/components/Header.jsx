@@ -1,12 +1,16 @@
-import { useId, useState } from "react";
+import { useId } from "react";
+import { DIRECTIONS, showsForward, showsReverse } from "../directions.js";
 
-const DIRECTIONS = Object.freeze({
-  FORWARD: Object.freeze({ label: "➡️", index: 1 }),
-  BOTH: Object.freeze({ label: "↔️", index: 0 }),
-  REVERSE: Object.freeze({ label: "⬅️", index: -1 }),
-});
-
-export default function Header({ line, onLineChange, leftTerminal, rightTerminal, showPrimaryOnly, setPrimaryOnly }) {
+export default function Header({
+  line,
+  onLineChange,
+  leftTerminal,
+  rightTerminal,
+  showPrimaryOnly,
+  setPrimaryOnly,
+  shownDirection,
+  setShownDirection,
+}) {
   const headwayID = useId();
   const offsetID = useId();
   const reverseOffsetID = useId();
@@ -54,7 +58,6 @@ export default function Header({ line, onLineChange, leftTerminal, rightTerminal
     onLineChange({ offset: [offset, newReverseOffset] });
   };
   
-  const [shownDirection, setShownDirection] = useState(DIRECTIONS.FORWARD);
   const toggleDirections = () => {
     setShownDirection((oldDirection) => {
       if(oldDirection === DIRECTIONS.FORWARD) {
@@ -71,8 +74,8 @@ export default function Header({ line, onLineChange, leftTerminal, rightTerminal
     setPrimaryOnly(event.target.checked);
   };
   
-  const showForward = shownDirection === DIRECTIONS.FORWARD || shownDirection === DIRECTIONS.BOTH;
-  const showReverse = shownDirection === DIRECTIONS.REVERSE || shownDirection === DIRECTIONS.BOTH;
+  const showForward = showsForward(shownDirection);
+  const showReverse = showsReverse(shownDirection);
   
   return (
     <>

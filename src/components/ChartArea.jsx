@@ -79,10 +79,25 @@ function RunPath({ points, color, primary }) {
   );
 }
 
-export default function ChartArea({ line, editingLine, lines, stationLines, toX, toY, primaryOnly }) {
+export default function ChartArea({
+  line,
+  editingLine,
+  lines,
+  stationLines,
+  toX,
+  toY,
+  primaryOnly,
+  showForward,
+  showReverse,
+}) {
+  // the x axis always runs in the forward direction, but `iruns` milepoints count from the
+  // opposite terminal, so position every run by its stations' forward milepoints
+  const milepoints = {};
   const visitedStationsByOtherLineIndex = Array.from(lines, () => ({}));
   
-  line.runs[0].forEach(({ station, milepoint }) => {
+  line.stationAxisLabels.forEach(({ code: station, milepoint }) => {
+    milepoints[station] = milepoint;
+    
     stationLines[station].forEach(lineIndex => {
       if(lineIndex !== editingLine) {
         visitedStationsByOtherLineIndex[lineIndex][station] = milepoint;
@@ -90,49 +105,49 @@ export default function ChartArea({ line, editingLine, lines, stationLines, toX,
     });
   });
   
-  const otherRuns = visitedStationsByOtherLineIndex.flatMap((otherStations, lineIndex) => {
-    if(Object.keys(otherStations).length === 0) {
-      // no stations to draw, skip
-      return [];
-    }
-    
-    // draw other line's stringline
-    const otherLine = lines[lineIndex];
-    
-    // get correct runs to draw
-    const { runs } = findDirectionalRun(
-      line.stations, 
-      { stations: otherLine.stations, runs: otherLine.runs }, 
-      { stations: otherLine.istations, runs: otherLine.iruns },
-    );
-    
-    return runs.map(waypoints => {
-      // draw only waypoints that are on the same segment as the edited line
-      const cowaypoints = waypoints.filter(({ station }) => Object.hasOwn(otherStations, station));
+  const toPoints = waypoints => {
+    return waypoints.map(({ station, minute }) => {
+      return { x: toX(milepoints[station]), y: toY(minute) };
+    });
+  };
+  
+  const directions = [
+    { direction: "forward", shown: showForward, stations: line.stations, runs: line.runs },
+    { direction: "reverse", shown: showReverse, stations: line.istations, runs: line.iruns },
+  ].filter(({ shown }) => shown);
+  
+  const otherRuns = directions.flatMap(({ direction, stations }) => {
+    return visitedStationsByOtherLineIndex.flatMap((otherStations, lineIndex) => {
+      if(Object.keys(otherStations).length === 0) {
+        // no stations to draw, skip
+        return [];
+      }
       
-      // convert waypoints to coordinates
-      const points = cowaypoints.map(({ station, minute }) => {
-        // use editing line's milepoints
-        const milepoint = otherStations[station];
+      // draw other line's stringline
+      const otherLine = lines[lineIndex];
+      
+      // get the other line's runs that travel in this direction
+      const { runs } = findDirectionalRun(
+        stations,
+        { stations: otherLine.stations, runs: otherLine.runs },
+        { stations: otherLine.istations, runs: otherLine.iruns },
+      );
+      
+      return runs.map(waypoints => {
+        // draw only waypoints that are on the same segment as the edited line
+        const cowaypoints = waypoints.filter(({ station }) => Object.hasOwn(otherStations, station));
         
-        return { x: toX(milepoint), y: toY(minute) };
+        const key = `${otherLine.name}${direction}${waypoints[0].minute}`;
+        return <RunPath key={key} color={otherLine.color} points={toPoints(cowaypoints)} />;
       });
-      
-      //traceLinesBetweenPoints(otherLine.color, points); // AUXILIARY
-      const key = `${otherLine.name}${waypoints[0].minute}`; // TODO: add direction
-      return <RunPath key={key} color={otherLine.color} points={points} />;
     });
   });
   
-  const primaries = line.runs.map(waypoints => {
-    // convert waypoints to coordinates
-    const points = waypoints.map(({ milepoint, minute }) => {
-      return { x: toX(milepoint), y: toY(minute) };
+  const primaries = directions.flatMap(({ direction, runs }) => {
+    return runs.map(waypoints => {
+      const key = `${line.name}${direction}${waypoints[0].minute}`;
+      return <RunPath key={key} primary color={line.color} points={toPoints(waypoints)} />;
     });
-    
-    //traceLinesBetweenPoints(line.color, points); // PRIMARY
-    const key = `${line.name}${waypoints[0].minute}`; // TODO: add direction
-    return <RunPath key={key} primary color={line.color} points={points} />;
   });
   
   return (
