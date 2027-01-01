@@ -18,9 +18,9 @@ export const stepRange = (range, by, big) => {
 const labelInterval = range => {
   if(range <= 30) {
     return 5;
-  } else if(range <= 3 * 60) {
+  } if(range <= 3 * 60) {
     return 15;
-  } else if(range <= 6 * 60) {
+  } if(range <= 6 * 60) {
     return 30;
   }
   return 60;
